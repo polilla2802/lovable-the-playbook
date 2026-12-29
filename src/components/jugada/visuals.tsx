@@ -25,15 +25,17 @@ export function Ornament() {
     </div>
   );
 }
+/** El pizarrón en palabras, para quien usa lector de pantalla. */
+function describeBoard({ name, board }: Play) {
+  const labels = board.nodes.flatMap((node) => (node.label ? [node.label.toLowerCase()] : []));
+  const friends = board.nodes.some((node) => node.kind === "friend") ? ["tus amigos"] : [];
+  const around = new Intl.ListFormat("es-MX").format([...new Set(labels), ...friends]);
+  return `Plan de ${name}: tú te acercas de frente a ella. Alrededor: ${around}.`;
+}
 export function TacticBoard({ play, animate = false }: { play: Play; animate?: boolean }) {
-  const furniture = play.board.nodes.find((node) => node.kind === "furniture")?.label ?? "BARRA";
   return (
     <div className="tactic-board">
-      <svg
-        viewBox="0 0 100 60"
-        role="img"
-        aria-label={`Plan de ${play.name}: tú te acercas de frente a ella, rodeando la ${furniture.toLowerCase()}${play.type === "situación" ? ", tus amigos esperan detrás" : ""}.`}
-      >
+      <svg viewBox="0 0 100 60" role="img" aria-label={describeBoard(play)}>
         <defs>
           <marker
             id={`arrow-${play.id}`}

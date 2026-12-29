@@ -88,7 +88,7 @@ Si vas a publicar con Lovable, agrega `!.env.production` debajo de `!.env.exampl
 | `users/{uid}/uses/{id}`                                        | Cada uso: jugada, nombre y nivel en ese momento, resultado y fecha                            |
 | `users/{uid}/saved/{playId}`                                   | Jugadas de otros que guardó. Es una referencia, no una copia                                  |
 | `plays/{id}`                                                   | Jugadas de usuarios: autor, visibilidad, contenido, lugares, imagen y total de calificaciones |
-| `officialPlays/{id}`                                           | Total de calificaciones de las 12 jugadas del manual. Se crea con el primer voto              |
+| `officialPlays/{id}`                                           | Total de calificaciones de las jugadas del manual. Se crea con el primer voto                 |
 | `plays/{id}/ratings/{uid}`, `officialPlays/{id}/ratings/{uid}` | El voto de cada persona                                                                       |
 | `tips/{id}`                                                    | Tips: autor, visibilidad, categoría, título, texto e imagen                                   |
 

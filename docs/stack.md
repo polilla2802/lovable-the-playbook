@@ -46,7 +46,7 @@ De los 46 componentes de shadcn/ui, la app usa 5: `drawer`, `input`, `label`, `s
 | ------------------ | --------------------------------------------- | ---------------------------------------------------------------------------- |
 | `npm install`      | Instala dependencias (Node 22 o superior)     | Ya estaban instaladas; todo se probó con Node 26                             |
 | `npm run dev`      | Abre la app en `http://localhost:8080`        | Funciona. También muestra una dirección de red para abrirla desde un celular |
-| `npm test`         | Corre las pruebas                             | 47 de 47 pasan, con [una precaución en Windows](#precaución-en-windows)      |
+| `npm test`         | Corre las pruebas                             | 52 de 52 pasan, con [una precaución en Windows](#precaución-en-windows)      |
 | `npx tsc --noEmit` | Revisa los tipos                              | Sin errores                                                                  |
 | `npm run lint`     | Revisa el código                              | Falla: 4 errores de formato y 15 advertencias                                |
 | `npm run format`   | Da formato a todo el proyecto con Prettier    | No se ejecutó                                                                |

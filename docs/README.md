@@ -29,17 +29,17 @@ Con Firebase conectado se suman estas (contenido de ejemplo):
 
 ![Tu cuenta, Comunidad, ficha de otro usuario, Nueva jugada y Tips](capturas/cuentas.webp)
 
-| Pantalla            | Ruta                                    | Qué hace                                                                                                                                     |
-| ------------------- | --------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| Inicio              | `/`                                     | Muestra una jugada al azar. "Dame otra jugada" la cambia sin repetir la anterior. Abajo van los totales.                                     |
-| Jugadas             | `/jugadas`                              | Las 12 jugadas agrupadas por nivel. Con Firebase, también Comunidad, Mías y Guardadas (`?lista=`). Todas se filtran por lugar, nivel y tipo. |
-| Detalle             | `/jugadas/:id`                          | Panel inferior sobre la lista: diagrama, lugar, piropo con botón de copiar, plan (solo en situaciones), cierre, retirada y marcador propio.  |
-| Manual              | `/manual`                               | Índice de seis capítulos con consejos.                                                                                                       |
-| Capítulo            | `/manual/:capitulo`                     | Lectura del capítulo en un panel igual al del detalle.                                                                                       |
-| Escribir una jugada | `/jugadas/nueva`, `/jugadas/:id/editar` | Piropo o situación, con nivel, uno o varios lugares, imagen y si es solo para ti o para todos.                                               |
-| Tips                | `/tips`, `/tips/:id`                    | Consejos de los usuarios por categoría: seducción, citas, sexo y otros. Se escriben en `/tips/nuevo`.                                        |
-| Tu cuenta           | `/cuenta`                               | Entrar o registrarse con correo o Google, recuperar la contraseña, cambiar el apodo y salir.                                                 |
-| Marcador            | `/marcador`                             | Totales, efectividad, desglose por nivel, jugada estrella, la más bateada, pendientes e historial.                                           |
+| Pantalla            | Ruta                                    | Qué hace                                                                                                                                             |
+| ------------------- | --------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Inicio              | `/`                                     | Muestra una jugada al azar. "Dame otra jugada" la cambia sin repetir la anterior. Abajo van los totales.                                             |
+| Jugadas             | `/jugadas`                              | Las jugadas del manual agrupadas por nivel. Con Firebase, también Comunidad, Mías y Guardadas (`?lista=`). Todas se filtran por lugar, nivel y tipo. |
+| Detalle             | `/jugadas/:id`                          | Panel inferior sobre la lista: diagrama, lugar, piropo con botón de copiar, plan (solo en situaciones), cierre, retirada y marcador propio.          |
+| Manual              | `/manual`                               | Índice de seis capítulos con consejos.                                                                                                               |
+| Capítulo            | `/manual/:capitulo`                     | Lectura del capítulo en un panel igual al del detalle.                                                                                               |
+| Escribir una jugada | `/jugadas/nueva`, `/jugadas/:id/editar` | Piropo o situación, con nivel, uno o varios lugares, imagen y si es solo para ti o para todos.                                                       |
+| Tips                | `/tips`, `/tips/:id`                    | Consejos de los usuarios por categoría: seducción, citas, sexo y otros. Se escriben en `/tips/nuevo`.                                                |
+| Tu cuenta           | `/cuenta`                               | Entrar o registrarse con correo o Google, recuperar la contraseña, cambiar el apodo y salir.                                                         |
+| Marcador            | `/marcador`                             | Totales, efectividad, desglose por nivel, jugada estrella, la más bateada, pendientes e historial.                                                   |
 
 El detalle y los capítulos son rutas, no ventanas emergentes: por eso se pueden compartir con un enlace y el botón "atrás" los cierra.
 
@@ -47,14 +47,14 @@ El detalle y los capítulos son rutas, no ventanas emergentes: por eso se pueden
 
 |                                        | Sin cuenta                       | Con cuenta                                |
 | -------------------------------------- | -------------------------------- | ----------------------------------------- |
-| Las 12 jugadas y los 6 capítulos       | Sí                               | Sí                                        |
+| Las 48 jugadas y los 6 capítulos       | Sí                               | Sí                                        |
 | Marcador                               | En memoria: se borra al recargar | Guardado, igual en todos sus dispositivos |
 | Leer Comunidad y tips                  | No                               | Sí                                        |
 | Escribir, guardar y calificar de 1 a 5 | No                               | Sí                                        |
 
 - Lo que alguien registra antes de entrar pasa a su cuenta.
 - Lo nuevo es privado hasta que su autor elige "Para todos". Se firma con un apodo, nunca con el correo.
-- También se pueden calificar las 12 jugadas del manual y las propias.
+- También se pueden calificar las jugadas del manual y las propias.
 
 ## Lugares
 
@@ -62,7 +62,7 @@ Bar, antro, fiesta, posada del trabajo, restaurante, café, calle, parque, playa
 
 - Las de "donde sea" salen en el filtro de cualquier lugar, porque también sirven ahí.
 - El filtro se conserva al cambiar de lista y al abrir una ficha, y va en la dirección: `/jugadas?lugar=playa`.
-- El manual todavía no trae jugadas propias de calle, parque, playa, feria, gym, posada ni súper: ahí salen las cuatro de "donde sea".
+- El manual tiene al menos dos jugadas propias para cada lugar, además de las de "donde sea".
 
 ## Cómo funciona el marcador
 
@@ -91,22 +91,60 @@ Las reglas:
 
 ### Jugadas
 
-Un **piropo** es una frase suelta; una **situación** agrega un plan de tres pasos. Los números son usos, éxitos y fallos de ejemplo.
+Son 48, doce por nivel. Un **piropo** es una frase suelta; una **situación** agrega un plan de tres pasos. Los números son usos, éxitos y fallos de ejemplo; las que se agregaron después empiezan en cero.
 
-| Nivel | Jugada              | Tipo      | Lugar                           | U / É / F  |
-| ----- | ------------------- | --------- | ------------------------------- | ---------- |
-| I     | La Encuesta         | Piropo    | Donde sea                       | 12 / 7 / 5 |
-| I     | El Honesto          | Piropo    | Donde sea                       | 9 / 6 / 3  |
-| I     | La Segunda Opinión  | Situación | Bar o café                      | 7 / 3 / 4  |
-| II    | La Reseña           | Piropo    | Bar o restaurante               | 8 / 3 / 5  |
-| II    | La Jueza            | Situación | Bar o fiesta                    | 5 / 3 / 2  |
-| II    | El Pronóstico       | Piropo    | Donde sea                       | 6 / 2 / 4  |
-| III   | La Vacante          | Situación | Bar o restaurante               | 3 / 1 / 2  |
-| III   | El Enviado Especial | Situación | Bar o fiesta                    | 4 / 2 / 2  |
-| III   | La Regadera         | Piropo    | Donde sea                       | 5 / 1 / 4  |
-| IV    | La Rueda de Prensa  | Situación | Fiesta                          | 1 / 0 / 1  |
-| IV    | El Mapa del Tesoro  | Situación | Bar                             | 2 / 1 / 1  |
-| IV    | El Contrato         | Situación | Antro, fiesta, concierto o boda | 0 / 0 / 0  |
+Las tres primeras de cada nivel vienen del [prompt original](prompt-original-lovable.txt). Las demás se escribieron para la app: ninguna usa nombres, frases ni jugadas del libro o de la serie que la inspiraron.
+
+| Nivel | Jugada              | Tipo      | Lugar                                    | U / É / F  |
+| ----- | ------------------- | --------- | ---------------------------------------- | ---------- |
+| I     | La Encuesta         | Piropo    | Donde sea                                | 12 / 7 / 5 |
+| I     | El Honesto          | Piropo    | Donde sea                                | 9 / 6 / 3  |
+| I     | La Segunda Opinión  | Situación | Bar o café                               | 7 / 3 / 4  |
+| I     | El Vaso             | Piropo    | Café                                     | 0 / 0 / 0  |
+| I     | La Fila             | Piropo    | Feria, concierto o súper                 | 0 / 0 / 0  |
+| I     | El Visto Bueno      | Piropo    | Parque                                   | 0 / 0 / 0  |
+| I     | El Turista Local    | Piropo    | Calle                                    | 0 / 0 / 0  |
+| I     | El Perchero         | Piropo    | Gym                                      | 0 / 0 / 0  |
+| I     | La Otra Letra       | Piropo    | Antro o concierto                        | 0 / 0 / 0  |
+| I     | El Carrito          | Situación | Súper                                    | 0 / 0 / 0  |
+| I     | La Sombrilla        | Situación | Playa                                    | 0 / 0 / 0  |
+| I     | El Intercambio      | Situación | Posada del trabajo                       | 0 / 0 / 0  |
+| II    | La Reseña           | Piropo    | Bar o restaurante                        | 8 / 3 / 5  |
+| II    | La Jueza            | Situación | Bar o fiesta                             | 5 / 3 / 2  |
+| II    | El Pronóstico       | Piropo    | Donde sea                                | 6 / 2 / 4  |
+| II    | El Semáforo         | Piropo    | Calle                                    | 0 / 0 / 0  |
+| II    | Las Libras          | Piropo    | Gym                                      | 0 / 0 / 0  |
+| II    | El Suplente         | Piropo    | Bar, antro o fiesta                      | 0 / 0 / 0  |
+| II    | El Tráiler          | Piropo    | Donde sea                                | 0 / 0 / 0  |
+| II    | El Crucigrama       | Situación | Café o parque                            | 0 / 0 / 0  |
+| II    | La Mesa Nueve       | Situación | Boda                                     | 0 / 0 / 0  |
+| II    | La Única Vuelta     | Situación | Antro, fiesta, posada del trabajo o boda | 0 / 0 / 0  |
+| II    | El Tiro al Blanco   | Situación | Feria                                    | 0 / 0 / 0  |
+| II    | El Catador          | Situación | Bar o restaurante                        | 0 / 0 / 0  |
+| III   | La Vacante          | Situación | Bar o restaurante                        | 3 / 1 / 2  |
+| III   | El Enviado Especial | Situación | Bar o fiesta                             | 4 / 2 / 2  |
+| III   | La Regadera         | Piropo    | Donde sea                                | 5 / 1 / 4  |
+| III   | La Lista del Súper  | Piropo    | Súper                                    | 0 / 0 / 0  |
+| III   | El Organillero      | Situación | Calle o parque                           | 0 / 0 / 0  |
+| III   | El Castillo         | Situación | Playa                                    | 0 / 0 / 0  |
+| III   | La Piñata           | Situación | Posada del trabajo                       | 0 / 0 / 0  |
+| III   | La Visita Guiada    | Situación | Fiesta, posada del trabajo o boda        | 0 / 0 / 0  |
+| III   | El Telonero         | Situación | Concierto                                | 0 / 0 / 0  |
+| III   | El Ramo             | Situación | Boda                                     | 0 / 0 / 0  |
+| III   | El Menú del Día     | Situación | Restaurante o café                       | 0 / 0 / 0  |
+| III   | El Partido          | Situación | Parque o playa                           | 0 / 0 / 0  |
+| IV    | La Rueda de Prensa  | Situación | Fiesta                                   | 1 / 0 / 1  |
+| IV    | El Mapa del Tesoro  | Situación | Bar                                      | 2 / 1 / 1  |
+| IV    | El Contrato         | Situación | Antro, fiesta, concierto o boda          | 0 / 0 / 0  |
+| IV    | El Documental       | Situación | Parque, playa o feria                    | 0 / 0 / 0  |
+| IV    | El Traductor        | Situación | Bar, antro o fiesta                      | 0 / 0 / 0  |
+| IV    | La Subasta          | Situación | Bar o fiesta                             | 0 / 0 / 0  |
+| IV    | La Rifa             | Situación | Fiesta, posada del trabajo o feria       | 0 / 0 / 0  |
+| IV    | El Trámite          | Situación | Bar, fiesta o posada del trabajo         | 0 / 0 / 0  |
+| IV    | El Infomercial      | Situación | Bar, antro o fiesta                      | 0 / 0 / 0  |
+| IV    | La Botella al Mar   | Situación | Playa                                    | 0 / 0 / 0  |
+| IV    | La Dedicatoria      | Situación | Bar o antro                              | 0 / 0 / 0  |
+| IV    | El Premio           | Piropo    | Donde sea                                | 0 / 0 / 0  |
 
 ### Capítulos del manual
 
@@ -169,4 +207,4 @@ firestore.rules, storage.rules   Quién puede leer y escribir qué
 2. Elige sus `places` de [`places.ts`](../src/data/places.ts) y deja `stats` en ceros si no es un dato de ejemplo.
 3. Define `board`, el diagrama: posiciones (`you`, `her`, `friend`, `furniture`) y la ruta, en un lienzo de 100×60.
 4. Suma el `id` a `isOfficial()` en [`firestore.rules`](../firestore.rules) y publica las reglas; si no, nadie podrá calificarla.
-5. Actualiza lo que está escrito a mano: "Doce formas…" en [`screens.tsx`](../src/components/jugada/screens.tsx#L171), "12 JUGADAS" en [`app-shell.tsx`](../src/components/jugada/app-shell.tsx#L93) y el conteo en [`scoreboard.test.ts`](../src/test/scoreboard.test.ts#L78).
+5. Súmala a la tabla de arriba. Los conteos de la app salen solos de la lista, y [`plays.test.ts`](../src/test/plays.test.ts) avisa si le faltan pasos, si un lugar se queda sin jugadas o si se repite un `id`.

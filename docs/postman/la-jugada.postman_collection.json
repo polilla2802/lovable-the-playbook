@@ -155,7 +155,7 @@
       "key": "officialPlayId",
       "value": "la-encuesta",
       "type": "string",
-      "description": "Una de las 12 jugadas del manual (src/data/plays.ts)"
+      "description": "Una de las jugadas del manual (src/data/plays.ts)"
     },
     {
       "key": "idToken",
@@ -752,7 +752,7 @@
     },
     {
       "name": "4. Jugadas",
-      "description": "Las que escriben los usuarios, en `plays`. Las 12 del manual no están aquí: vienen en el código de la app.",
+      "description": "Las que escriben los usuarios, en `plays`. Las del manual no están aquí: vienen en el código de la app.",
       "item": [
         {
           "name": "Escribir una jugada",
@@ -1295,7 +1295,7 @@
                 "documents:commit"
               ]
             },
-            "description": "Lo mismo, para una de las 12 del manual: la de `officialPlayId`."
+            "description": "Lo mismo, para una del manual: la de `officialPlayId`."
           }
         },
         {

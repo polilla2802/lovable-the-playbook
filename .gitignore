@@ -39,6 +39,10 @@ docs/the-playbook/
 .env.*
 !.env.example
 
+# Postman: el entorno lleva los valores de Firebase y la contraseña de la cuenta de prueba
+*.postman_environment.json
+postman/environments/
+
 # Firebase: las llaves de cuenta de servicio dan acceso total al proyecto y nunca se suben
 *firebase-adminsdk*.json
 service-account*.json

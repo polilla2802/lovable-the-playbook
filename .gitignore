@@ -33,3 +33,14 @@ dist-ssr
 
 # PDF del libro: referencia local con derechos de autor, no se sube
 docs/the-playbook/
+
+# Variables de entorno: cada computadora tiene las suyas. .env.example dice cuáles son
+.env
+.env.*
+!.env.example
+
+# Firebase: las llaves de cuenta de servicio dan acceso total al proyecto y nunca se suben
+*firebase-adminsdk*.json
+service-account*.json
+serviceAccount*.json
+.firebase/

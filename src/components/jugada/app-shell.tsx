@@ -1,0 +1,76 @@
+import { Link, useRouterState } from "@tanstack/react-router";
+import { House, BookOpen, Trophy, Layers, ArrowUpRight } from "lucide-react";
+import { useEffect, useState, type ReactNode } from "react";
+import { LeatherSurface } from "./visuals";
+export function BottomNav() {
+  const path = useRouterState({ select: (s) => s.location.pathname });
+  return (
+    <nav className="bottom-nav" aria-label="Navegación principal">
+      {[
+        { to: "/", label: "Inicio", Icon: House },
+        { to: "/jugadas", label: "Jugadas", Icon: Layers },
+        { to: "/manual", label: "Manual", Icon: BookOpen },
+        { to: "/marcador", label: "Marcador", Icon: Trophy },
+      ].map(({ to, label, Icon }) => (
+        <Link
+          key={to}
+          to={to}
+          className={path === to || (to !== "/" && path.startsWith(to)) ? "active" : ""}
+          aria-current={path === to ? "page" : undefined}
+        >
+          <Icon size={21} strokeWidth={1.5} />
+          <span>{label}</span>
+        </Link>
+      ))}
+    </nav>
+  );
+}
+export function AppShell({ children }: { children: ReactNode }) {
+  const [ready, setReady] = useState(false);
+  useEffect(() => setReady(true), []);
+  return (
+    <LeatherSurface>
+      <div className="desktop-marginal left-marginal" aria-hidden="true">
+        <span>UN POCO DE VALOR.</span>
+        <i>
+          Un buen
+          <br />
+          principio.
+        </i>
+        <div className="margin-line" />
+        <small>
+          MANUAL DE BOLSILLO
+          <br />
+          PARA SALIR DEL GUION
+        </small>
+      </div>
+      <div className="app-column" data-testid={ready ? "app-ready" : "app-loading"}>
+        <header className="utility-header">
+          <Link to="/" aria-label="La Jugada, ir a Inicio">
+            <span className="brand-diamond">J</span>
+            <span>LA JUGADA</span>
+          </Link>
+          <span>
+            EDICIÓN DE BOLSILLO <ArrowUpRight size={12} />
+          </span>
+        </header>
+        {children}
+        <BottomNav />
+      </div>
+      <div className="desktop-marginal right-marginal" aria-hidden="true">
+        <span>LA ESTRATEGIA ES SIMPLE.</span>
+        <i>
+          Menos pensar.
+          <br />
+          Más saludar.
+        </i>
+        <div className="margin-line" />
+        <small>
+          12 JUGADAS · 4 NIVELES
+          <br />
+          CERO GARANTÍAS
+        </small>
+      </div>
+    </LeatherSurface>
+  );
+}

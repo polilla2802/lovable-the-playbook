@@ -1,0 +1,1969 @@
+{
+  "info": {
+    "_postman_id": "5b0c1c1e-6f0a-4c39-9d57-3f2f6f0b7a41",
+    "name": "La Jugada (The Playbook)",
+    "description": "Todos los servicios que usa La Jugada, con los mismos datos que manda la app. No hay un servidor propio: son los de Firebase (Authentication, Firestore y Storage).\n\n## Para empezar\n\n1. Importa también el entorno `la-jugada-dev.postman_environment.json` y elígelo arriba a la derecha. Si no lo tienes, crea uno con `apiKey`, `projectId` y `storageBucket`, que están en `.env.development`.\n2. Escribe en el entorno el `email` y la `password` de una **cuenta de prueba**, no la tuya: estas peticiones cambian sus datos.\n3. Corre **Crear cuenta** o, si ya existe, **Entrar**. La sesión se guarda y se renueva sola.\n\nDesde ahí puedes mandar cualquiera. Las que crean algo guardan su id para las demás: «Escribir una jugada» llena `playId`, que usan «Ver», «Editar» y «Calificar».\n\n## Probar todo de una vez\n\nSelecciona la colección, toca **Run** y luego **Start run**. Va en orden y al final borra lo que creó, menos la cuenta de prueba y sus votos. Se salta lo que no se puede probar: Google sin token, y guardar jugadas si nadie más ha publicado. Antes, elige un JPG en «Subir una imagen»; su descripción dice cómo. «Olvidé mi contraseña» manda un correo de verdad.\n\nÚsala solo en dev: mientras corre, publica jugadas y tips que los demás pueden ver.\n\n## Si algo falla\n\n- **403:** las reglas no lo permiten o no se han publicado (docs/firebase.md, paso 5).\n- **400 con \"requires an index\":** falta publicar los índices o siguen creándose.\n- **400 con \"API key not valid\":** revisa `apiKey` en el entorno.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{idToken}}",
+        "type": "string"
+      }
+    ]
+  },
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "const address = pm.request.url.toString();",
+          "const needed = [\"apiKey\", \"projectId\", \"storageBucket\"];",
+          "if (/:sign(Up|InWithPassword)/.test(address)) needed.push(\"email\", \"password\");",
+          "const missing = needed.filter((name) => !pm.variables.get(name));",
+          "if (missing.length)",
+          "  throw new Error(",
+          "    `Falta ${missing.join(\", \")}. Elige el entorno de La Jugada arriba a la derecha y llénalo.`,",
+          "  );",
+          "",
+          "const session = pm.collectionVariables;",
+          "const signingIn = /identitytoolkit|securetoken/.test(address);",
+          "if (!signingIn && !session.get(\"idToken\"))",
+          "  throw new Error(\"Primero entra: carpeta 1, «Crear cuenta» o «Entrar».\");",
+          "",
+          "// La sesión dura una hora. Si está por vencer, se renueva antes de mandar la petición.",
+          "if (!signingIn && Date.now() > Number(session.get(\"tokenExpiresAt\")) - 60000) {",
+          "  const response = await pm.sendRequest({",
+          "    url: pm.variables.replaceIn(\"https://securetoken.googleapis.com/v1/token?key={{apiKey}}\"),",
+          "    method: \"POST\",",
+          "    header: { \"Content-Type\": \"application/x-www-form-urlencoded\" },",
+          "    body: {",
+          "      mode: \"urlencoded\",",
+          "      urlencoded: [",
+          "        { key: \"grant_type\", value: \"refresh_token\" },",
+          "        { key: \"refresh_token\", value: session.get(\"refreshToken\") },",
+          "      ],",
+          "    },",
+          "  });",
+          "  if (response.code !== 200) throw new Error(\"No se pudo renovar la sesión. Corre «Entrar».\");",
+          "  const fresh = response.json();",
+          "  session.set(\"idToken\", fresh.id_token);",
+          "  session.set(\"refreshToken\", fresh.refresh_token);",
+          "  session.set(\"tokenExpiresAt\", String(Date.now() + Number(fresh.expires_in) * 1000));",
+          "}"
+        ]
+      }
+    },
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "const { code } = pm.response;",
+          "const already = code === 409 || pm.response.text().includes(\"EMAIL_EXISTS\");",
+          "pm.test(already ? \"Ya existía: no hay nada que crear\" : \"Firebase aceptó la petición\", () => {",
+          "  const hints = {",
+          "    400: \"Revisa el Body. Si pide un índice, falta publicarlos (docs/firebase.md, paso 5)\",",
+          "    401: \"La sesión venció: corre «Entrar»\",",
+          "    403: \"Las reglas no lo permiten o no se han publicado (docs/firebase.md, paso 5)\",",
+          "    404: \"No existe o ya se borró\",",
+          "  };",
+          "  if (!already) pm.expect(code, hints[code]).to.be.below(300);",
+          "});"
+        ]
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "apiKey",
+      "value": "",
+      "type": "string",
+      "description": "Del entorno. VITE_FIREBASE_API_KEY"
+    },
+    {
+      "key": "projectId",
+      "value": "",
+      "type": "string",
+      "description": "Del entorno. VITE_FIREBASE_PROJECT_ID"
+    },
+    {
+      "key": "storageBucket",
+      "value": "",
+      "type": "string",
+      "description": "Del entorno. VITE_FIREBASE_STORAGE_BUCKET"
+    },
+    {
+      "key": "email",
+      "value": "",
+      "type": "string",
+      "description": "Del entorno. Cuenta de prueba"
+    },
+    {
+      "key": "password",
+      "value": "",
+      "type": "string",
+      "description": "Del entorno. Al menos 6 caracteres"
+    },
+    {
+      "key": "googleIdToken",
+      "value": "",
+      "type": "string",
+      "description": "Solo para «Entrar con Google»"
+    },
+    {
+      "key": "alias",
+      "value": "Probador",
+      "type": "string",
+      "description": "Apodo con el que firma la cuenta de prueba"
+    },
+    {
+      "key": "place",
+      "value": "playa",
+      "type": "string",
+      "description": "Filtro de «Comunidad por lugar»"
+    },
+    {
+      "key": "level",
+      "value": "2",
+      "type": "string",
+      "description": "Filtro de nivel, de 1 a 4"
+    },
+    {
+      "key": "type",
+      "value": "piropo",
+      "type": "string",
+      "description": "Filtro de tipo: piropo o situación"
+    },
+    {
+      "key": "category",
+      "value": "citas",
+      "type": "string",
+      "description": "Filtro de tips: seducción, citas, sexo u otros"
+    },
+    {
+      "key": "vote",
+      "value": "5",
+      "type": "string",
+      "description": "Calificación, de 1 a 5"
+    },
+    {
+      "key": "officialPlayId",
+      "value": "la-encuesta",
+      "type": "string",
+      "description": "Una de las 12 jugadas del manual (src/data/plays.ts)"
+    },
+    {
+      "key": "idToken",
+      "value": "",
+      "type": "string",
+      "description": "Se llena sola"
+    },
+    {
+      "key": "refreshToken",
+      "value": "",
+      "type": "string",
+      "description": "Se llena sola"
+    },
+    {
+      "key": "tokenExpiresAt",
+      "value": "",
+      "type": "string",
+      "description": "Se llena sola"
+    },
+    {
+      "key": "uid",
+      "value": "",
+      "type": "string",
+      "description": "Se llena sola"
+    },
+    {
+      "key": "imagePath",
+      "value": "",
+      "type": "string",
+      "description": "Se llena sola"
+    },
+    {
+      "key": "imagePathEncoded",
+      "value": "",
+      "type": "string",
+      "description": "Se llena sola"
+    },
+    {
+      "key": "imageUrl",
+      "value": "",
+      "type": "string",
+      "description": "Se llena sola"
+    },
+    {
+      "key": "playId",
+      "value": "",
+      "type": "string",
+      "description": "Se llena sola"
+    },
+    {
+      "key": "otherPlayId",
+      "value": "",
+      "type": "string",
+      "description": "Se llena sola"
+    },
+    {
+      "key": "ratingSum",
+      "value": "",
+      "type": "string",
+      "description": "Se llena sola"
+    },
+    {
+      "key": "ratingCount",
+      "value": "",
+      "type": "string",
+      "description": "Se llena sola"
+    },
+    {
+      "key": "cursorDate",
+      "value": "",
+      "type": "string",
+      "description": "Se llena sola"
+    },
+    {
+      "key": "cursorDoc",
+      "value": "",
+      "type": "string",
+      "description": "Se llena sola"
+    },
+    {
+      "key": "useId",
+      "value": "",
+      "type": "string",
+      "description": "Se llena sola"
+    },
+    {
+      "key": "tipId",
+      "value": "",
+      "type": "string",
+      "description": "Se llena sola"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Cuenta",
+      "description": "Firebase Authentication. Son las únicas que no necesitan sesión.\n\nCerrar sesión no es una petición: la app solo olvida los datos en el dispositivo. Para cambiar de cuenta, cambia `email` y `password` y corre «Entrar».",
+      "item": [
+        {
+          "name": "Crear cuenta",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const session = pm.response.json();",
+                  "if (session.idToken) {",
+                  "  pm.collectionVariables.set(\"idToken\", session.idToken);",
+                  "  pm.collectionVariables.set(\"refreshToken\", session.refreshToken);",
+                  "  pm.collectionVariables.set(\"uid\", session.localId);",
+                  "  pm.collectionVariables.set(\"tokenExpiresAt\", String(Date.now() + Number(session.expiresIn) * 1000));",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\",\n  \"returnSecureToken\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "https://identitytoolkit.googleapis.com/v1/accounts:signUp?key={{apiKey}}",
+              "protocol": "https",
+              "host": ["identitytoolkit", "googleapis", "com"],
+              "path": ["v1", "accounts:signUp"],
+              "query": [
+                {
+                  "key": "key",
+                  "value": "{{apiKey}}"
+                }
+              ]
+            },
+            "description": "Crea la cuenta con correo y contraseña y deja la sesión abierta. El perfil con el apodo se crea aparte, en la carpeta 2."
+          }
+        },
+        {
+          "name": "Entrar",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const session = pm.response.json();",
+                  "if (session.idToken) {",
+                  "  pm.collectionVariables.set(\"idToken\", session.idToken);",
+                  "  pm.collectionVariables.set(\"refreshToken\", session.refreshToken);",
+                  "  pm.collectionVariables.set(\"uid\", session.localId);",
+                  "  pm.collectionVariables.set(\"tokenExpiresAt\", String(Date.now() + Number(session.expiresIn) * 1000));",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\",\n  \"returnSecureToken\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key={{apiKey}}",
+              "protocol": "https",
+              "host": ["identitytoolkit", "googleapis", "com"],
+              "path": ["v1", "accounts:signInWithPassword"],
+              "query": [
+                {
+                  "key": "key",
+                  "value": "{{apiKey}}"
+                }
+              ]
+            },
+            "description": "Abre la sesión con correo y contraseña."
+          }
+        },
+        {
+          "name": "Entrar con Google",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.variables.get(\"googleIdToken\")) {",
+                  "  console.warn(\"Se salta: falta googleIdToken. Lee la descripción de esta petición.\");",
+                  "  pm.execution.skipRequest();",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const session = pm.response.json();",
+                  "if (session.idToken) {",
+                  "  pm.collectionVariables.set(\"idToken\", session.idToken);",
+                  "  pm.collectionVariables.set(\"refreshToken\", session.refreshToken);",
+                  "  pm.collectionVariables.set(\"uid\", session.localId);",
+                  "  pm.collectionVariables.set(\"tokenExpiresAt\", String(Date.now() + Number(session.expiresIn) * 1000));",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"postBody\": \"id_token={{googleIdToken}}&providerId=google.com\",\n  \"requestUri\": \"http://localhost\",\n  \"returnSecureToken\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "https://identitytoolkit.googleapis.com/v1/accounts:signInWithIdp?key={{apiKey}}",
+              "protocol": "https",
+              "host": ["identitytoolkit", "googleapis", "com"],
+              "path": ["v1", "accounts:signInWithIdp"],
+              "query": [
+                {
+                  "key": "key",
+                  "value": "{{apiKey}}"
+                }
+              ]
+            },
+            "description": "Necesita en `googleIdToken` un token de Google emitido para este proyecto. En la app lo da la ventana de Google; desde Postman es difícil conseguirlo, así que lo práctico es probar Google en la app. Sin token, se salta."
+          }
+        },
+        {
+          "name": "Ver mi cuenta",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"idToken\": \"{{idToken}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "https://identitytoolkit.googleapis.com/v1/accounts:lookup?key={{apiKey}}",
+              "protocol": "https",
+              "host": ["identitytoolkit", "googleapis", "com"],
+              "path": ["v1", "accounts:lookup"],
+              "query": [
+                {
+                  "key": "key",
+                  "value": "{{apiKey}}"
+                }
+              ]
+            },
+            "description": "Correo, id y métodos de entrada de la cuenta."
+          }
+        },
+        {
+          "name": "Renovar la sesión",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const session = pm.response.json();",
+                  "if (session.id_token) {",
+                  "  pm.collectionVariables.set(\"idToken\", session.id_token);",
+                  "  pm.collectionVariables.set(\"refreshToken\", session.refresh_token);",
+                  "  pm.collectionVariables.set(\"tokenExpiresAt\", String(Date.now() + Number(session.expires_in) * 1000));",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "grant_type",
+                  "value": "refresh_token",
+                  "type": "text"
+                },
+                {
+                  "key": "refresh_token",
+                  "value": "{{refreshToken}}",
+                  "type": "text"
+                }
+              ]
+            },
+            "url": {
+              "raw": "https://securetoken.googleapis.com/v1/token?key={{apiKey}}",
+              "protocol": "https",
+              "host": ["securetoken", "googleapis", "com"],
+              "path": ["v1", "token"],
+              "query": [
+                {
+                  "key": "key",
+                  "value": "{{apiKey}}"
+                }
+              ]
+            },
+            "description": "Cambia el `refreshToken` por una sesión nueva de una hora. La colección ya lo hace sola cuando hace falta."
+          }
+        },
+        {
+          "name": "Olvidé mi contraseña",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Firebase-Locale",
+                "value": "es"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"requestType\": \"PASSWORD_RESET\",\n  \"email\": \"{{email}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "https://identitytoolkit.googleapis.com/v1/accounts:sendOobCode?key={{apiKey}}",
+              "protocol": "https",
+              "host": ["identitytoolkit", "googleapis", "com"],
+              "path": ["v1", "accounts:sendOobCode"],
+              "query": [
+                {
+                  "key": "key",
+                  "value": "{{apiKey}}"
+                }
+              ]
+            },
+            "description": "Manda un correo de verdad a `email`, en español, con el enlace para cambiar la contraseña."
+          }
+        }
+      ],
+      "auth": {
+        "type": "noauth"
+      }
+    },
+    {
+      "name": "2. Perfil",
+      "description": "El apodo, en `users/{uid}`. Solo lo ve y lo cambia su dueño.",
+      "item": [
+        {
+          "name": "Crear mi perfil",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"writes\": [\n    {\n      \"update\": {\n        \"name\": \"projects/{{projectId}}/databases/(default)/documents/users/{{uid}}\",\n        \"fields\": { \"alias\": { \"stringValue\": \"{{alias}}\" } }\n      },\n      \"updateTransforms\": [\n        { \"fieldPath\": \"createdAt\", \"setToServerValue\": \"REQUEST_TIME\" },\n        { \"fieldPath\": \"updatedAt\", \"setToServerValue\": \"REQUEST_TIME\" }\n      ],\n      \"currentDocument\": { \"exists\": false }\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "https://firestore.googleapis.com/v1/projects/{{projectId}}/databases/(default)/documents:commit",
+              "protocol": "https",
+              "host": ["firestore", "googleapis", "com"],
+              "path": [
+                "v1",
+                "projects",
+                "{{projectId}}",
+                "databases",
+                "(default)",
+                "documents:commit"
+              ]
+            },
+            "description": "Guarda el apodo de la variable `alias`, de 1 a 30 caracteres. Las fechas las pone el servidor: las reglas no aceptan otras."
+          }
+        },
+        {
+          "name": "Ver mi perfil",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "https://firestore.googleapis.com/v1/projects/{{projectId}}/databases/(default)/documents/users/{{uid}}",
+              "protocol": "https",
+              "host": ["firestore", "googleapis", "com"],
+              "path": [
+                "v1",
+                "projects",
+                "{{projectId}}",
+                "databases",
+                "(default)",
+                "documents",
+                "users",
+                "{{uid}}"
+              ]
+            },
+            "description": "El apodo y sus fechas."
+          }
+        },
+        {
+          "name": "Cambiar mi apodo",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"writes\": [\n    {\n      \"update\": {\n        \"name\": \"projects/{{projectId}}/databases/(default)/documents/users/{{uid}}\",\n        \"fields\": { \"alias\": { \"stringValue\": \"{{alias}}\" } }\n      },\n      \"updateMask\": { \"fieldPaths\": [\"alias\"] },\n      \"updateTransforms\": [{ \"fieldPath\": \"updatedAt\", \"setToServerValue\": \"REQUEST_TIME\" }],\n      \"currentDocument\": { \"exists\": true }\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "https://firestore.googleapis.com/v1/projects/{{projectId}}/databases/(default)/documents:commit",
+              "protocol": "https",
+              "host": ["firestore", "googleapis", "com"],
+              "path": [
+                "v1",
+                "projects",
+                "{{projectId}}",
+                "databases",
+                "(default)",
+                "documents:commit"
+              ]
+            },
+            "description": "Cambia antes la variable `alias`. La app, además, actualiza la firma (`authorName`) en todas tus jugadas y tips."
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Imágenes",
+      "description": "Firebase Storage, en `users/{uid}/images/`. Cada quien sube, consulta y borra solo en su carpeta.",
+      "item": [
+        {
+          "name": "Subir una imagen",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const path = pm.variables.replaceIn(\"users/{{uid}}/images/{{$guid}}.jpg\");",
+                  "pm.collectionVariables.set(\"imagePath\", path);",
+                  "pm.collectionVariables.set(\"imagePathEncoded\", encodeURIComponent(path));",
+                  "pm.collectionVariables.set(\"imageUrl\", \"\");"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const file = pm.response.json();",
+                  "const uploaded = Number(file.size) > 0;",
+                  "if (pm.response.code < 300)",
+                  "  pm.test(\"La imagen llegó completa\", () => {",
+                  "    pm.expect(uploaded, \"Elige un JPG en Body > binary\").to.equal(true);",
+                  "  });",
+                  "if (uploaded) {",
+                  "  const address = pm.variables.replaceIn(\"https://firebasestorage.googleapis.com/v0/b/{{storageBucket}}/o/{{imagePathEncoded}}\");",
+                  "  pm.collectionVariables.set(\"imageUrl\", `${address}?alt=media&token=${file.downloadTokens.split(\",\")[0]}`);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Firebase {{idToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "image/jpeg"
+              }
+            ],
+            "body": {
+              "mode": "file",
+              "file": {}
+            },
+            "url": {
+              "raw": "https://firebasestorage.googleapis.com/v0/b/{{storageBucket}}/o?name={{imagePath}}",
+              "protocol": "https",
+              "host": ["firebasestorage", "googleapis", "com"],
+              "path": ["v0", "b", "{{storageBucket}}", "o"],
+              "query": [
+                {
+                  "key": "name",
+                  "value": "{{imagePath}}"
+                }
+              ]
+            },
+            "description": "Copia un JPG de menos de 2 MB a la carpeta de trabajo de Postman (en Windows, `%userprofile%\\Postman\\files`) y elígelo en Body > binary: Postman no lee archivos de otras carpetas sin un permiso aparte. Guarda `imagePath` e `imageUrl` para ponérsela a una jugada.\n\nLa app antes la reduce a 1280 px y le quita los datos ocultos, como el lugar donde se tomó. Aquí se sube tal cual."
+          }
+        },
+        {
+          "name": "Ver los datos de la imagen",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.variables.get(\"imageUrl\")) {",
+                  "  console.warn(\"Se salta: primero sube una imagen.\");",
+                  "  pm.execution.skipRequest();",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Firebase {{idToken}}"
+              }
+            ],
+            "url": {
+              "raw": "https://firebasestorage.googleapis.com/v0/b/{{storageBucket}}/o/{{imagePathEncoded}}",
+              "protocol": "https",
+              "host": ["firebasestorage", "googleapis", "com"],
+              "path": ["v0", "b", "{{storageBucket}}", "o", "{{imagePathEncoded}}"]
+            },
+            "description": "Tamaño, tipo y `downloadTokens`, con el que se arma el enlace."
+          }
+        },
+        {
+          "name": "Abrir la imagen",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.variables.get(\"imageUrl\")) {",
+                  "  console.warn(\"Se salta: primero sube una imagen.\");",
+                  "  pm.execution.skipRequest();",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{imageUrl}}",
+              "host": ["{{imageUrl}}"]
+            },
+            "description": "El enlace que muestra la app. No lleva sesión: quien tenga el enlace puede verla."
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Jugadas",
+      "description": "Las que escriben los usuarios, en `plays`. Las 12 del manual no están aquí: vienen en el código de la app.",
+      "item": [
+        {
+          "name": "Escribir una jugada",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// La app reconoce estos ids por su forma: 20 letras y números, como los de Firestore.",
+                  "const characters = \"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789\";",
+                  "const id = Array.from({ length: 20 }, () => characters[Math.floor(Math.random() * characters.length)]);",
+                  "pm.collectionVariables.set(\"playId\", id.join(\"\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"writes\": [\n    {\n      \"update\": {\n        \"name\": \"projects/{{projectId}}/databases/(default)/documents/plays/{{playId}}\",\n        \"fields\": {\n          \"ownerId\": { \"stringValue\": \"{{uid}}\" },\n          \"authorName\": { \"stringValue\": \"{{alias}}\" },\n          \"visibility\": { \"stringValue\": \"public\" },\n          \"image\": { \"nullValue\": null },\n          \"type\": { \"stringValue\": \"piropo\" },\n          \"name\": { \"stringValue\": \"Sin Respirar\" },\n          \"level\": { \"integerValue\": \"2\" },\n          \"places\": { \"arrayValue\": { \"values\": [{ \"stringValue\": \"playa\" }] } },\n          \"line\": {\n            \"stringValue\": \"Llevo media hora metiendo la panza para venir a saludarte. ¿Ya puedo respirar?\"\n          },\n          \"steps\": { \"arrayValue\": { \"values\": [] } },\n          \"closing\": { \"stringValue\": \"Respiro mejor si me das tu Instagram.\" },\n          \"exit\": { \"stringValue\": \"Entendido. Suelto la panza y me retiro con dignidad.\" },\n          \"ratingSum\": { \"integerValue\": \"0\" },\n          \"ratingCount\": { \"integerValue\": \"0\" }\n        }\n      },\n      \"updateTransforms\": [\n        { \"fieldPath\": \"createdAt\", \"setToServerValue\": \"REQUEST_TIME\" },\n        { \"fieldPath\": \"updatedAt\", \"setToServerValue\": \"REQUEST_TIME\" }\n      ],\n      \"currentDocument\": { \"exists\": false }\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "https://firestore.googleapis.com/v1/projects/{{projectId}}/databases/(default)/documents:commit",
+              "protocol": "https",
+              "host": ["firestore", "googleapis", "com"],
+              "path": [
+                "v1",
+                "projects",
+                "{{projectId}}",
+                "databases",
+                "(default)",
+                "documents:commit"
+              ]
+            },
+            "description": "Todos los campos son obligatorios:\n\n- `visibility`: `public` o `private`.\n- `type`: `piropo` o `situación`. `level`: de 1 a 4.\n- `places`: uno o varios de `src/data/places.ts`, como `bar`, `playa` o `donde-sea`.\n- `steps`: el plan, hasta 6 pasos. `closing` y `exit` pueden ir vacíos.\n- `ratingSum` y `ratingCount` empiezan en 0."
+          }
+        },
+        {
+          "name": "Ver una jugada",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "https://firestore.googleapis.com/v1/projects/{{projectId}}/databases/(default)/documents/plays/{{playId}}",
+              "protocol": "https",
+              "host": ["firestore", "googleapis", "com"],
+              "path": [
+                "v1",
+                "projects",
+                "{{projectId}}",
+                "databases",
+                "(default)",
+                "documents",
+                "plays",
+                "{{playId}}"
+              ]
+            },
+            "description": "La de `playId`. Si es de otra persona y es privada, responde 403."
+          }
+        },
+        {
+          "name": "Mis jugadas",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const found = [].concat(pm.response.json()).filter((row) => row.document);",
+                  "if (pm.response.code < 300)",
+                  "  pm.test(found.length === 1 ? \"Llegó 1 jugada\" : `Llegaron ${found.length} jugadas`, () => {});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"structuredQuery\": {\n    \"from\": [{ \"collectionId\": \"plays\" }],\n    \"where\": {\n      \"fieldFilter\": {\n        \"field\": { \"fieldPath\": \"ownerId\" },\n        \"op\": \"EQUAL\",\n        \"value\": { \"stringValue\": \"{{uid}}\" }\n      }\n    },\n    \"orderBy\": [{ \"field\": { \"fieldPath\": \"createdAt\" }, \"direction\": \"DESCENDING\" }]\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "https://firestore.googleapis.com/v1/projects/{{projectId}}/databases/(default)/documents:runQuery",
+              "protocol": "https",
+              "host": ["firestore", "googleapis", "com"],
+              "path": [
+                "v1",
+                "projects",
+                "{{projectId}}",
+                "databases",
+                "(default)",
+                "documents:runQuery"
+              ]
+            },
+            "description": "Públicas y privadas, de la más nueva a la más vieja."
+          }
+        },
+        {
+          "name": "Comunidad",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const found = [].concat(pm.response.json()).filter((row) => row.document).map((row) => row.document);",
+                  "if (pm.response.code < 300)",
+                  "  pm.test(found.length === 1 ? \"Llegó 1 jugada\" : `Llegaron ${found.length} jugadas`, () => {});",
+                  "",
+                  "// Para «Comunidad: página siguiente»: desde dónde seguir.",
+                  "const last = found.at(-1);",
+                  "if (last) {",
+                  "  pm.collectionVariables.set(\"cursorDate\", last.fields.createdAt.timestampValue);",
+                  "  pm.collectionVariables.set(\"cursorDoc\", last.name);",
+                  "}",
+                  "",
+                  "// Para «Guardar una jugada de otra persona»: la primera que no sea tuya.",
+                  "const uid = pm.collectionVariables.get(\"uid\");",
+                  "const other = found.find((play) => play.fields.ownerId.stringValue !== uid);",
+                  "pm.collectionVariables.set(\"otherPlayId\", other ? other.name.split(\"/\").pop() : \"\");"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"structuredQuery\": {\n    \"from\": [{ \"collectionId\": \"plays\" }],\n    \"where\": {\n      \"fieldFilter\": {\n        \"field\": { \"fieldPath\": \"visibility\" },\n        \"op\": \"EQUAL\",\n        \"value\": { \"stringValue\": \"public\" }\n      }\n    },\n    \"orderBy\": [{ \"field\": { \"fieldPath\": \"createdAt\" }, \"direction\": \"DESCENDING\" }],\n    \"limit\": 20\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "https://firestore.googleapis.com/v1/projects/{{projectId}}/databases/(default)/documents:runQuery",
+              "protocol": "https",
+              "host": ["firestore", "googleapis", "com"],
+              "path": [
+                "v1",
+                "projects",
+                "{{projectId}}",
+                "databases",
+                "(default)",
+                "documents:runQuery"
+              ]
+            },
+            "description": "Las públicas más nuevas, de 20 en 20. Guarda dónde se quedó, para la página siguiente, y en `otherPlayId` la primera que no sea tuya."
+          }
+        },
+        {
+          "name": "Comunidad: página siguiente",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.variables.get(\"cursorDoc\")) {",
+                  "  console.warn(\"Se salta: primero corre «Comunidad».\");",
+                  "  pm.execution.skipRequest();",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const found = [].concat(pm.response.json()).filter((row) => row.document).map((row) => row.document);",
+                  "if (pm.response.code < 300)",
+                  "  pm.test(found.length === 1 ? \"Llegó 1 jugada\" : `Llegaron ${found.length} jugadas`, () => {});",
+                  "",
+                  "// Para «Comunidad: página siguiente»: desde dónde seguir.",
+                  "const last = found.at(-1);",
+                  "if (last) {",
+                  "  pm.collectionVariables.set(\"cursorDate\", last.fields.createdAt.timestampValue);",
+                  "  pm.collectionVariables.set(\"cursorDoc\", last.name);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"structuredQuery\": {\n    \"from\": [{ \"collectionId\": \"plays\" }],\n    \"where\": {\n      \"fieldFilter\": {\n        \"field\": { \"fieldPath\": \"visibility\" },\n        \"op\": \"EQUAL\",\n        \"value\": { \"stringValue\": \"public\" }\n      }\n    },\n    \"orderBy\": [\n      { \"field\": { \"fieldPath\": \"createdAt\" }, \"direction\": \"DESCENDING\" },\n      { \"field\": { \"fieldPath\": \"__name__\" }, \"direction\": \"DESCENDING\" }\n    ],\n    \"startAt\": {\n      \"values\": [{ \"timestampValue\": \"{{cursorDate}}\" }, { \"referenceValue\": \"{{cursorDoc}}\" }],\n      \"before\": false\n    },\n    \"limit\": 20\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "https://firestore.googleapis.com/v1/projects/{{projectId}}/databases/(default)/documents:runQuery",
+              "protocol": "https",
+              "host": ["firestore", "googleapis", "com"],
+              "path": [
+                "v1",
+                "projects",
+                "{{projectId}}",
+                "databases",
+                "(default)",
+                "documents:runQuery"
+              ]
+            },
+            "description": "Las 20 que siguen. Cada vez que la corres, avanza otra página."
+          }
+        },
+        {
+          "name": "Comunidad por lugar",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const found = [].concat(pm.response.json()).filter((row) => row.document);",
+                  "if (pm.response.code < 300)",
+                  "  pm.test(found.length === 1 ? \"Llegó 1 jugada\" : `Llegaron ${found.length} jugadas`, () => {});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"structuredQuery\": {\n    \"from\": [{ \"collectionId\": \"plays\" }],\n    \"where\": {\n      \"compositeFilter\": {\n        \"op\": \"AND\",\n        \"filters\": [\n          {\n            \"fieldFilter\": {\n              \"field\": { \"fieldPath\": \"visibility\" },\n              \"op\": \"EQUAL\",\n              \"value\": { \"stringValue\": \"public\" }\n            }\n          },\n          {\n            \"fieldFilter\": {\n              \"field\": { \"fieldPath\": \"places\" },\n              \"op\": \"ARRAY_CONTAINS_ANY\",\n              \"value\": {\n                \"arrayValue\": { \"values\": [{ \"stringValue\": \"{{place}}\" }, { \"stringValue\": \"donde-sea\" }] }\n              }\n            }\n          }\n        ]\n      }\n    },\n    \"orderBy\": [{ \"field\": { \"fieldPath\": \"createdAt\" }, \"direction\": \"DESCENDING\" }],\n    \"limit\": 20\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "https://firestore.googleapis.com/v1/projects/{{projectId}}/databases/(default)/documents:runQuery",
+              "protocol": "https",
+              "host": ["firestore", "googleapis", "com"],
+              "path": [
+                "v1",
+                "projects",
+                "{{projectId}}",
+                "databases",
+                "(default)",
+                "documents:runQuery"
+              ]
+            },
+            "description": "Filtra por la variable `place`. Incluye las de «donde sea», que también sirven ahí."
+          }
+        },
+        {
+          "name": "Comunidad por lugar, nivel y tipo",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const found = [].concat(pm.response.json()).filter((row) => row.document);",
+                  "if (pm.response.code < 300)",
+                  "  pm.test(found.length === 1 ? \"Llegó 1 jugada\" : `Llegaron ${found.length} jugadas`, () => {});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"structuredQuery\": {\n    \"from\": [{ \"collectionId\": \"plays\" }],\n    \"where\": {\n      \"compositeFilter\": {\n        \"op\": \"AND\",\n        \"filters\": [\n          {\n            \"fieldFilter\": {\n              \"field\": { \"fieldPath\": \"visibility\" },\n              \"op\": \"EQUAL\",\n              \"value\": { \"stringValue\": \"public\" }\n            }\n          },\n          {\n            \"fieldFilter\": {\n              \"field\": { \"fieldPath\": \"type\" },\n              \"op\": \"EQUAL\",\n              \"value\": { \"stringValue\": \"{{type}}\" }\n            }\n          },\n          {\n            \"fieldFilter\": {\n              \"field\": { \"fieldPath\": \"level\" },\n              \"op\": \"EQUAL\",\n              \"value\": { \"integerValue\": \"{{level}}\" }\n            }\n          },\n          {\n            \"fieldFilter\": {\n              \"field\": { \"fieldPath\": \"places\" },\n              \"op\": \"ARRAY_CONTAINS_ANY\",\n              \"value\": {\n                \"arrayValue\": { \"values\": [{ \"stringValue\": \"{{place}}\" }, { \"stringValue\": \"donde-sea\" }] }\n              }\n            }\n          }\n        ]\n      }\n    },\n    \"orderBy\": [{ \"field\": { \"fieldPath\": \"createdAt\" }, \"direction\": \"DESCENDING\" }],\n    \"limit\": 20\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "https://firestore.googleapis.com/v1/projects/{{projectId}}/databases/(default)/documents:runQuery",
+              "protocol": "https",
+              "host": ["firestore", "googleapis", "com"],
+              "path": [
+                "v1",
+                "projects",
+                "{{projectId}}",
+                "databases",
+                "(default)",
+                "documents:runQuery"
+              ]
+            },
+            "description": "Usa las variables `place`, `level` y `type`. Para combinar solo dos, borra del Body el filtro que sobre: cada combinación tiene su índice."
+          }
+        },
+        {
+          "name": "Editar mi jugada",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"writes\": [\n    {\n      \"update\": {\n        \"name\": \"projects/{{projectId}}/databases/(default)/documents/plays/{{playId}}\",\n        \"fields\": { \"closing\": { \"stringValue\": \"Respiro mejor con tu número. Es por salud.\" } }\n      },\n      \"updateMask\": { \"fieldPaths\": [\"closing\"] },\n      \"updateTransforms\": [{ \"fieldPath\": \"updatedAt\", \"setToServerValue\": \"REQUEST_TIME\" }],\n      \"currentDocument\": { \"exists\": true }\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "https://firestore.googleapis.com/v1/projects/{{projectId}}/databases/(default)/documents:commit",
+              "protocol": "https",
+              "host": ["firestore", "googleapis", "com"],
+              "path": [
+                "v1",
+                "projects",
+                "{{projectId}}",
+                "databases",
+                "(default)",
+                "documents:commit"
+              ]
+            },
+            "description": "Cambia solo los campos que estén en `fields` y también en `updateMask`. Para esconderla, manda `visibility` en `private`. La calificación y la fecha de creación no se pueden cambiar."
+          }
+        },
+        {
+          "name": "Ponerle una imagen",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.variables.get(\"imageUrl\")) {",
+                  "  console.warn(\"Se salta: primero sube una imagen en la carpeta 3.\");",
+                  "  pm.execution.skipRequest();",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"writes\": [\n    {\n      \"update\": {\n        \"name\": \"projects/{{projectId}}/databases/(default)/documents/plays/{{playId}}\",\n        \"fields\": {\n          \"image\": {\n            \"mapValue\": {\n              \"fields\": {\n                \"path\": { \"stringValue\": \"{{imagePath}}\" },\n                \"url\": { \"stringValue\": \"{{imageUrl}}\" }\n              }\n            }\n          }\n        }\n      },\n      \"updateMask\": { \"fieldPaths\": [\"image\"] },\n      \"updateTransforms\": [{ \"fieldPath\": \"updatedAt\", \"setToServerValue\": \"REQUEST_TIME\" }],\n      \"currentDocument\": { \"exists\": true }\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "https://firestore.googleapis.com/v1/projects/{{projectId}}/databases/(default)/documents:commit",
+              "protocol": "https",
+              "host": ["firestore", "googleapis", "com"],
+              "path": [
+                "v1",
+                "projects",
+                "{{projectId}}",
+                "databases",
+                "(default)",
+                "documents:commit"
+              ]
+            },
+            "description": "Usa la última imagen que subiste. Para quitarla, manda `\"image\": { \"nullValue\": null }`."
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. Calificaciones",
+      "description": "Un voto por persona, de 1 a 5. El voto y el total de la jugada se guardan juntos: las reglas rechazan uno sin el otro. Se puede cambiar, pero no borrar.",
+      "item": [
+        {
+          "name": "Calificar una jugada",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Como la app: lee el total y tu voto anterior, para que los dos cambien juntos.",
+                  "const play = pm.variables.replaceIn(\"projects/{{projectId}}/databases/(default)/documents/plays/{{playId}}\");",
+                  "const mine = pm.variables.replaceIn(`${play}/ratings/{{uid}}`);",
+                  "const response = await pm.sendRequest({",
+                  "  url: pm.variables.replaceIn(\"https://firestore.googleapis.com/v1/projects/{{projectId}}/databases/(default)/documents:batchGet\"),",
+                  "  method: \"POST\",",
+                  "  header: {",
+                  "    Authorization: pm.variables.replaceIn(\"Bearer {{idToken}}\"),",
+                  "    \"Content-Type\": \"application/json\",",
+                  "  },",
+                  "  body: { mode: \"raw\", raw: JSON.stringify({ documents: [play, mine] }) },",
+                  "});",
+                  "if (response.code !== 200) throw new Error(`No se pudo leer la jugada: ${response.text()}`);",
+                  "",
+                  "const found = {};",
+                  "for (const row of response.json()) if (row.found) found[row.found.name] = row.found.fields;",
+                  "const number = (name, field) => Number(found[name]?.[field]?.integerValue ?? 0);",
+                  "const vote = Number(pm.variables.get(\"vote\"));",
+                  "pm.collectionVariables.set(",
+                  "  \"ratingSum\",",
+                  "  number(play, \"ratingSum\") - number(mine, \"value\") + vote,",
+                  ");",
+                  "pm.collectionVariables.set(\"ratingCount\", number(play, \"ratingCount\") + (found[mine] ? 0 : 1));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"writes\": [\n    {\n      \"update\": {\n        \"name\": \"projects/{{projectId}}/databases/(default)/documents/plays/{{playId}}\",\n        \"fields\": {\n          \"ratingSum\": { \"integerValue\": \"{{ratingSum}}\" },\n          \"ratingCount\": { \"integerValue\": \"{{ratingCount}}\" }\n        }\n      },\n      \"updateMask\": { \"fieldPaths\": [\"ratingSum\", \"ratingCount\"] }\n    },\n    {\n      \"update\": {\n        \"name\": \"projects/{{projectId}}/databases/(default)/documents/plays/{{playId}}/ratings/{{uid}}\",\n        \"fields\": { \"value\": { \"integerValue\": \"{{vote}}\" } }\n      },\n      \"updateTransforms\": [{ \"fieldPath\": \"updatedAt\", \"setToServerValue\": \"REQUEST_TIME\" }]\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "https://firestore.googleapis.com/v1/projects/{{projectId}}/databases/(default)/documents:commit",
+              "protocol": "https",
+              "host": ["firestore", "googleapis", "com"],
+              "path": [
+                "v1",
+                "projects",
+                "{{projectId}}",
+                "databases",
+                "(default)",
+                "documents:commit"
+              ]
+            },
+            "description": "Pone en la jugada de `playId` la calificación de la variable `vote`. Sirve igual para votar por primera vez que para cambiar el voto."
+          }
+        },
+        {
+          "name": "Ver mi calificación",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "https://firestore.googleapis.com/v1/projects/{{projectId}}/databases/(default)/documents/plays/{{playId}}/ratings/{{uid}}",
+              "protocol": "https",
+              "host": ["firestore", "googleapis", "com"],
+              "path": [
+                "v1",
+                "projects",
+                "{{projectId}}",
+                "databases",
+                "(default)",
+                "documents",
+                "plays",
+                "{{playId}}",
+                "ratings",
+                "{{uid}}"
+              ]
+            },
+            "description": "Solo se ve el voto propio. Si no has votado, responde 404."
+          }
+        },
+        {
+          "name": "Calificar una del manual",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Como la app: lee el total y tu voto anterior, para que los dos cambien juntos.",
+                  "const play = pm.variables.replaceIn(\"projects/{{projectId}}/databases/(default)/documents/officialPlays/{{officialPlayId}}\");",
+                  "const mine = pm.variables.replaceIn(`${play}/ratings/{{uid}}`);",
+                  "const response = await pm.sendRequest({",
+                  "  url: pm.variables.replaceIn(\"https://firestore.googleapis.com/v1/projects/{{projectId}}/databases/(default)/documents:batchGet\"),",
+                  "  method: \"POST\",",
+                  "  header: {",
+                  "    Authorization: pm.variables.replaceIn(\"Bearer {{idToken}}\"),",
+                  "    \"Content-Type\": \"application/json\",",
+                  "  },",
+                  "  body: { mode: \"raw\", raw: JSON.stringify({ documents: [play, mine] }) },",
+                  "});",
+                  "if (response.code !== 200) throw new Error(`No se pudo leer la jugada: ${response.text()}`);",
+                  "",
+                  "const found = {};",
+                  "for (const row of response.json()) if (row.found) found[row.found.name] = row.found.fields;",
+                  "const number = (name, field) => Number(found[name]?.[field]?.integerValue ?? 0);",
+                  "const vote = Number(pm.variables.get(\"vote\"));",
+                  "pm.collectionVariables.set(",
+                  "  \"ratingSum\",",
+                  "  number(play, \"ratingSum\") - number(mine, \"value\") + vote,",
+                  ");",
+                  "pm.collectionVariables.set(\"ratingCount\", number(play, \"ratingCount\") + (found[mine] ? 0 : 1));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"writes\": [\n    {\n      \"update\": {\n        \"name\": \"projects/{{projectId}}/databases/(default)/documents/officialPlays/{{officialPlayId}}\",\n        \"fields\": {\n          \"ratingSum\": { \"integerValue\": \"{{ratingSum}}\" },\n          \"ratingCount\": { \"integerValue\": \"{{ratingCount}}\" }\n        }\n      },\n      \"updateMask\": { \"fieldPaths\": [\"ratingSum\", \"ratingCount\"] }\n    },\n    {\n      \"update\": {\n        \"name\": \"projects/{{projectId}}/databases/(default)/documents/officialPlays/{{officialPlayId}}/ratings/{{uid}}\",\n        \"fields\": { \"value\": { \"integerValue\": \"{{vote}}\" } }\n      },\n      \"updateTransforms\": [{ \"fieldPath\": \"updatedAt\", \"setToServerValue\": \"REQUEST_TIME\" }]\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "https://firestore.googleapis.com/v1/projects/{{projectId}}/databases/(default)/documents:commit",
+              "protocol": "https",
+              "host": ["firestore", "googleapis", "com"],
+              "path": [
+                "v1",
+                "projects",
+                "{{projectId}}",
+                "databases",
+                "(default)",
+                "documents:commit"
+              ]
+            },
+            "description": "Lo mismo, para una de las 12 del manual: la de `officialPlayId`."
+          }
+        },
+        {
+          "name": "Ver mi calificación de una del manual",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "https://firestore.googleapis.com/v1/projects/{{projectId}}/databases/(default)/documents/officialPlays/{{officialPlayId}}/ratings/{{uid}}",
+              "protocol": "https",
+              "host": ["firestore", "googleapis", "com"],
+              "path": [
+                "v1",
+                "projects",
+                "{{projectId}}",
+                "databases",
+                "(default)",
+                "documents",
+                "officialPlays",
+                "{{officialPlayId}}",
+                "ratings",
+                "{{uid}}"
+              ]
+            },
+            "description": "Si no la has calificado, responde 404."
+          }
+        },
+        {
+          "name": "Totales de las del manual",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "https://firestore.googleapis.com/v1/projects/{{projectId}}/databases/(default)/documents/officialPlays",
+              "protocol": "https",
+              "host": ["firestore", "googleapis", "com"],
+              "path": [
+                "v1",
+                "projects",
+                "{{projectId}}",
+                "databases",
+                "(default)",
+                "documents",
+                "officialPlays"
+              ]
+            },
+            "description": "Suma y cantidad de votos de cada una. El promedio es `ratingSum / ratingCount`. Solo aparecen las que ya tienen votos."
+          }
+        }
+      ]
+    },
+    {
+      "name": "6. Guardadas",
+      "description": "Jugadas públicas de otras personas, en `users/{uid}/saved`. Se guarda una referencia, no una copia.",
+      "item": [
+        {
+          "name": "Guardar una jugada de otra persona",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.variables.get(\"otherPlayId\")) {",
+                  "  console.warn(\"Se salta: corre «Comunidad» cuando haya una jugada pública de otra cuenta.\");",
+                  "  pm.execution.skipRequest();",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"writes\": [\n    {\n      \"update\": {\n        \"name\": \"projects/{{projectId}}/databases/(default)/documents/users/{{uid}}/saved/{{otherPlayId}}\",\n        \"fields\": {}\n      },\n      \"updateTransforms\": [{ \"fieldPath\": \"savedAt\", \"setToServerValue\": \"REQUEST_TIME\" }],\n      \"currentDocument\": { \"exists\": false }\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "https://firestore.googleapis.com/v1/projects/{{projectId}}/databases/(default)/documents:commit",
+              "protocol": "https",
+              "host": ["firestore", "googleapis", "com"],
+              "path": [
+                "v1",
+                "projects",
+                "{{projectId}}",
+                "databases",
+                "(default)",
+                "documents:commit"
+              ]
+            },
+            "description": "Guarda la de `otherPlayId`, que se llena al correr «Comunidad». Tiene que ser pública y de otra cuenta: las tuyas no se pueden guardar."
+          }
+        },
+        {
+          "name": "Mis guardadas",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const found = [].concat(pm.response.json()).filter((row) => row.document);",
+                  "if (pm.response.code < 300)",
+                  "  pm.test(found.length === 1 ? \"Llegó 1 guardada\" : `Llegaron ${found.length} guardadas`, () => {});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"structuredQuery\": {\n    \"from\": [{ \"collectionId\": \"saved\" }],\n    \"orderBy\": [{ \"field\": { \"fieldPath\": \"savedAt\" }, \"direction\": \"DESCENDING\" }]\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "https://firestore.googleapis.com/v1/projects/{{projectId}}/databases/(default)/documents/users/{{uid}}:runQuery",
+              "protocol": "https",
+              "host": ["firestore", "googleapis", "com"],
+              "path": [
+                "v1",
+                "projects",
+                "{{projectId}}",
+                "databases",
+                "(default)",
+                "documents",
+                "users",
+                "{{uid}}:runQuery"
+              ]
+            },
+            "description": "Trae los ids, de la última que guardaste a la primera. La app pide después cada jugada con «Ver una jugada»."
+          }
+        }
+      ]
+    },
+    {
+      "name": "7. Marcador",
+      "description": "Cada vez que usaste una jugada y cómo te fue, en `users/{uid}/uses`. Los contadores no se guardan: se calculan con esta lista.",
+      "item": [
+        {
+          "name": "Registrar un uso",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set(\"useId\", pm.variables.replaceIn(\"{{$guid}}\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"writes\": [\n    {\n      \"update\": {\n        \"name\": \"projects/{{projectId}}/databases/(default)/documents/users/{{uid}}/uses/{{useId}}\",\n        \"fields\": {\n          \"playId\": { \"stringValue\": \"la-encuesta\" },\n          \"playName\": { \"stringValue\": \"La Encuesta\" },\n          \"level\": { \"integerValue\": \"1\" },\n          \"outcome\": { \"stringValue\": \"pending\" },\n          \"usedAt\": { \"timestampValue\": \"{{$isoTimestamp}}\" }\n        }\n      },\n      \"updateTransforms\": [{ \"fieldPath\": \"updatedAt\", \"setToServerValue\": \"REQUEST_TIME\" }],\n      \"currentDocument\": { \"exists\": false }\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "https://firestore.googleapis.com/v1/projects/{{projectId}}/databases/(default)/documents:commit",
+              "protocol": "https",
+              "host": ["firestore", "googleapis", "com"],
+              "path": [
+                "v1",
+                "projects",
+                "{{projectId}}",
+                "databases",
+                "(default)",
+                "documents:commit"
+              ]
+            },
+            "description": "El botón «La usé». Empieza pendiente. Sirve con jugadas del manual y de usuarios."
+          }
+        },
+        {
+          "name": "Anotar cómo te fue",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"writes\": [\n    {\n      \"update\": {\n        \"name\": \"projects/{{projectId}}/databases/(default)/documents/users/{{uid}}/uses/{{useId}}\",\n        \"fields\": { \"outcome\": { \"stringValue\": \"instagram\" } }\n      },\n      \"updateMask\": { \"fieldPaths\": [\"outcome\"] },\n      \"updateTransforms\": [{ \"fieldPath\": \"updatedAt\", \"setToServerValue\": \"REQUEST_TIME\" }],\n      \"currentDocument\": { \"exists\": true }\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "https://firestore.googleapis.com/v1/projects/{{projectId}}/databases/(default)/documents:commit",
+              "protocol": "https",
+              "host": ["firestore", "googleapis", "com"],
+              "path": [
+                "v1",
+                "projects",
+                "{{projectId}}",
+                "databases",
+                "(default)",
+                "documents:commit"
+              ]
+            },
+            "description": "`outcome` puede ser `number` o `instagram` (éxitos), `failure` (fallo) o `pending`."
+          }
+        },
+        {
+          "name": "Mi marcador",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const outcomes = []",
+                  "  .concat(pm.response.json())",
+                  "  .filter((row) => row.document)",
+                  "  .map((row) => row.document.fields.outcome.stringValue);",
+                  "const total = (...kinds) => outcomes.filter((outcome) => kinds.includes(outcome)).length;",
+                  "if (pm.response.code < 300)",
+                  "  pm.test(",
+                  "    `Usos: ${outcomes.length}. Éxitos: ${total(\"number\", \"instagram\")}. Fallos: ${total(\"failure\")}. Pendientes: ${total(\"pending\")}`,",
+                  "    () => {},",
+                  "  );"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"structuredQuery\": {\n    \"from\": [{ \"collectionId\": \"uses\" }],\n    \"orderBy\": [{ \"field\": { \"fieldPath\": \"usedAt\" }, \"direction\": \"ASCENDING\" }]\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "https://firestore.googleapis.com/v1/projects/{{projectId}}/databases/(default)/documents/users/{{uid}}:runQuery",
+              "protocol": "https",
+              "host": ["firestore", "googleapis", "com"],
+              "path": [
+                "v1",
+                "projects",
+                "{{projectId}}",
+                "databases",
+                "(default)",
+                "documents",
+                "users",
+                "{{uid}}:runQuery"
+              ]
+            },
+            "description": "Todos tus registros. En los resultados de la prueba salen los totales, calculados como en la app."
+          }
+        }
+      ]
+    },
+    {
+      "name": "8. Tips",
+      "description": "Consejos de los usuarios, en `tips`. Funcionan como las jugadas, pero sin calificación.",
+      "item": [
+        {
+          "name": "Escribir un tip",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// La app reconoce estos ids por su forma: 20 letras y números, como los de Firestore.",
+                  "const characters = \"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789\";",
+                  "const id = Array.from({ length: 20 }, () => characters[Math.floor(Math.random() * characters.length)]);",
+                  "pm.collectionVariables.set(\"tipId\", id.join(\"\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"writes\": [\n    {\n      \"update\": {\n        \"name\": \"projects/{{projectId}}/databases/(default)/documents/tips/{{tipId}}\",\n        \"fields\": {\n          \"ownerId\": { \"stringValue\": \"{{uid}}\" },\n          \"authorName\": { \"stringValue\": \"{{alias}}\" },\n          \"visibility\": { \"stringValue\": \"public\" },\n          \"image\": { \"nullValue\": null },\n          \"category\": { \"stringValue\": \"citas\" },\n          \"title\": { \"stringValue\": \"Confirma el mismo día\" },\n          \"content\": {\n            \"stringValue\": \"Un mensaje corto por la tarde evita plantones: «¿Sigue en pie lo de hoy?»\"\n          }\n        }\n      },\n      \"updateTransforms\": [\n        { \"fieldPath\": \"createdAt\", \"setToServerValue\": \"REQUEST_TIME\" },\n        { \"fieldPath\": \"updatedAt\", \"setToServerValue\": \"REQUEST_TIME\" }\n      ],\n      \"currentDocument\": { \"exists\": false }\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "https://firestore.googleapis.com/v1/projects/{{projectId}}/databases/(default)/documents:commit",
+              "protocol": "https",
+              "host": ["firestore", "googleapis", "com"],
+              "path": [
+                "v1",
+                "projects",
+                "{{projectId}}",
+                "databases",
+                "(default)",
+                "documents:commit"
+              ]
+            },
+            "description": "`category`: `seducción`, `citas`, `sexo` u `otros`. El título acepta 80 caracteres y el texto, 3000."
+          }
+        },
+        {
+          "name": "Ver un tip",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "https://firestore.googleapis.com/v1/projects/{{projectId}}/databases/(default)/documents/tips/{{tipId}}",
+              "protocol": "https",
+              "host": ["firestore", "googleapis", "com"],
+              "path": [
+                "v1",
+                "projects",
+                "{{projectId}}",
+                "databases",
+                "(default)",
+                "documents",
+                "tips",
+                "{{tipId}}"
+              ]
+            },
+            "description": "El de `tipId`."
+          }
+        },
+        {
+          "name": "Mis tips",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const found = [].concat(pm.response.json()).filter((row) => row.document);",
+                  "if (pm.response.code < 300)",
+                  "  pm.test(found.length === 1 ? \"Llegó 1 tip\" : `Llegaron ${found.length} tips`, () => {});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"structuredQuery\": {\n    \"from\": [{ \"collectionId\": \"tips\" }],\n    \"where\": {\n      \"fieldFilter\": {\n        \"field\": { \"fieldPath\": \"ownerId\" },\n        \"op\": \"EQUAL\",\n        \"value\": { \"stringValue\": \"{{uid}}\" }\n      }\n    },\n    \"orderBy\": [{ \"field\": { \"fieldPath\": \"createdAt\" }, \"direction\": \"DESCENDING\" }]\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "https://firestore.googleapis.com/v1/projects/{{projectId}}/databases/(default)/documents:runQuery",
+              "protocol": "https",
+              "host": ["firestore", "googleapis", "com"],
+              "path": [
+                "v1",
+                "projects",
+                "{{projectId}}",
+                "databases",
+                "(default)",
+                "documents:runQuery"
+              ]
+            },
+            "description": "Públicos y privados, del más nuevo al más viejo."
+          }
+        },
+        {
+          "name": "Tips públicos",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const found = [].concat(pm.response.json()).filter((row) => row.document);",
+                  "if (pm.response.code < 300)",
+                  "  pm.test(found.length === 1 ? \"Llegó 1 tip\" : `Llegaron ${found.length} tips`, () => {});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"structuredQuery\": {\n    \"from\": [{ \"collectionId\": \"tips\" }],\n    \"where\": {\n      \"fieldFilter\": {\n        \"field\": { \"fieldPath\": \"visibility\" },\n        \"op\": \"EQUAL\",\n        \"value\": { \"stringValue\": \"public\" }\n      }\n    },\n    \"orderBy\": [{ \"field\": { \"fieldPath\": \"createdAt\" }, \"direction\": \"DESCENDING\" }],\n    \"limit\": 20\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "https://firestore.googleapis.com/v1/projects/{{projectId}}/databases/(default)/documents:runQuery",
+              "protocol": "https",
+              "host": ["firestore", "googleapis", "com"],
+              "path": [
+                "v1",
+                "projects",
+                "{{projectId}}",
+                "databases",
+                "(default)",
+                "documents:runQuery"
+              ]
+            },
+            "description": "Los 20 más nuevos. Las páginas siguientes se piden igual que en «Comunidad: página siguiente»."
+          }
+        },
+        {
+          "name": "Tips públicos por categoría",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const found = [].concat(pm.response.json()).filter((row) => row.document);",
+                  "if (pm.response.code < 300)",
+                  "  pm.test(found.length === 1 ? \"Llegó 1 tip\" : `Llegaron ${found.length} tips`, () => {});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"structuredQuery\": {\n    \"from\": [{ \"collectionId\": \"tips\" }],\n    \"where\": {\n      \"compositeFilter\": {\n        \"op\": \"AND\",\n        \"filters\": [\n          {\n            \"fieldFilter\": {\n              \"field\": { \"fieldPath\": \"visibility\" },\n              \"op\": \"EQUAL\",\n              \"value\": { \"stringValue\": \"public\" }\n            }\n          },\n          {\n            \"fieldFilter\": {\n              \"field\": { \"fieldPath\": \"category\" },\n              \"op\": \"EQUAL\",\n              \"value\": { \"stringValue\": \"{{category}}\" }\n            }\n          }\n        ]\n      }\n    },\n    \"orderBy\": [{ \"field\": { \"fieldPath\": \"createdAt\" }, \"direction\": \"DESCENDING\" }],\n    \"limit\": 20\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "https://firestore.googleapis.com/v1/projects/{{projectId}}/databases/(default)/documents:runQuery",
+              "protocol": "https",
+              "host": ["firestore", "googleapis", "com"],
+              "path": [
+                "v1",
+                "projects",
+                "{{projectId}}",
+                "databases",
+                "(default)",
+                "documents:runQuery"
+              ]
+            },
+            "description": "Filtra por la variable `category`."
+          }
+        },
+        {
+          "name": "Editar mi tip",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"writes\": [\n    {\n      \"update\": {\n        \"name\": \"projects/{{projectId}}/databases/(default)/documents/tips/{{tipId}}\",\n        \"fields\": { \"title\": { \"stringValue\": \"Confirma la cita el mismo día\" } }\n      },\n      \"updateMask\": { \"fieldPaths\": [\"title\"] },\n      \"updateTransforms\": [{ \"fieldPath\": \"updatedAt\", \"setToServerValue\": \"REQUEST_TIME\" }],\n      \"currentDocument\": { \"exists\": true }\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "https://firestore.googleapis.com/v1/projects/{{projectId}}/databases/(default)/documents:commit",
+              "protocol": "https",
+              "host": ["firestore", "googleapis", "com"],
+              "path": [
+                "v1",
+                "projects",
+                "{{projectId}}",
+                "databases",
+                "(default)",
+                "documents:commit"
+              ]
+            },
+            "description": "Cambia solo los campos que estén en `fields` y también en `updateMask`."
+          }
+        }
+      ]
+    },
+    {
+      "name": "9. Borrar",
+      "description": "Van al final para que, al correr toda la colección, se borre lo que creó. Las calificaciones se quedan: las reglas no dejan borrarlas.",
+      "item": [
+        {
+          "name": "Borrar un uso del marcador",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "https://firestore.googleapis.com/v1/projects/{{projectId}}/databases/(default)/documents/users/{{uid}}/uses/{{useId}}",
+              "protocol": "https",
+              "host": ["firestore", "googleapis", "com"],
+              "path": [
+                "v1",
+                "projects",
+                "{{projectId}}",
+                "databases",
+                "(default)",
+                "documents",
+                "users",
+                "{{uid}}",
+                "uses",
+                "{{useId}}"
+              ]
+            },
+            "description": "El de `useId`."
+          }
+        },
+        {
+          "name": "Quitar de mis guardadas",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.variables.get(\"otherPlayId\")) {",
+                  "  console.warn(\"Se salta: no hay ninguna guardada.\");",
+                  "  pm.execution.skipRequest();",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "https://firestore.googleapis.com/v1/projects/{{projectId}}/databases/(default)/documents/users/{{uid}}/saved/{{otherPlayId}}",
+              "protocol": "https",
+              "host": ["firestore", "googleapis", "com"],
+              "path": [
+                "v1",
+                "projects",
+                "{{projectId}}",
+                "databases",
+                "(default)",
+                "documents",
+                "users",
+                "{{uid}}",
+                "saved",
+                "{{otherPlayId}}"
+              ]
+            },
+            "description": "La de `otherPlayId`. No borra la jugada, solo la referencia."
+          }
+        },
+        {
+          "name": "Borrar mi jugada",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "https://firestore.googleapis.com/v1/projects/{{projectId}}/databases/(default)/documents/plays/{{playId}}",
+              "protocol": "https",
+              "host": ["firestore", "googleapis", "com"],
+              "path": [
+                "v1",
+                "projects",
+                "{{projectId}}",
+                "databases",
+                "(default)",
+                "documents",
+                "plays",
+                "{{playId}}"
+              ]
+            },
+            "description": "La de `playId`, para siempre. La app borra también su imagen."
+          }
+        },
+        {
+          "name": "Borrar mi tip",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "https://firestore.googleapis.com/v1/projects/{{projectId}}/databases/(default)/documents/tips/{{tipId}}",
+              "protocol": "https",
+              "host": ["firestore", "googleapis", "com"],
+              "path": [
+                "v1",
+                "projects",
+                "{{projectId}}",
+                "databases",
+                "(default)",
+                "documents",
+                "tips",
+                "{{tipId}}"
+              ]
+            },
+            "description": "El de `tipId`, para siempre."
+          }
+        },
+        {
+          "name": "Borrar la imagen",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.variables.get(\"imagePath\")) {",
+                  "  console.warn(\"Se salta: no hay ninguna imagen.\");",
+                  "  pm.execution.skipRequest();",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code < 300)",
+                  "  for (const name of [\"imagePath\", \"imagePathEncoded\", \"imageUrl\"]) pm.collectionVariables.set(name, \"\");"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Firebase {{idToken}}"
+              }
+            ],
+            "url": {
+              "raw": "https://firebasestorage.googleapis.com/v0/b/{{storageBucket}}/o/{{imagePathEncoded}}",
+              "protocol": "https",
+              "host": ["firebasestorage", "googleapis", "com"],
+              "path": ["v0", "b", "{{storageBucket}}", "o", "{{imagePathEncoded}}"]
+            },
+            "description": "La última que subiste."
+          }
+        }
+      ]
+    }
+  ]
+}

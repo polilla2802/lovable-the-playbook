@@ -64,6 +64,16 @@ Si todavía no activas Storage, usa `--only firestore`. Los índices tardan unos
 2. Escribe una jugada para todos, con imagen. Desde otra cuenta, búscala en Comunidad, guárdala y califícala.
 3. Hazla privada: en la otra cuenta aparece como "Ya no está disponible".
 
+### Probar con Postman
+
+[`docs/postman/la-jugada.postman_collection.json`](postman/la-jugada.postman_collection.json) trae las peticiones a Firebase que hace la app: cuentas, perfil, imágenes, jugadas, calificaciones, guardadas, marcador y tips. Sirve para probar los datos, las reglas y los índices sin abrirla.
+
+1. En Postman, importa la colección y el entorno `docs/postman/la-jugada-dev.postman_environment.json`. El entorno no se sube a git: si no lo tienes, crea uno con `apiKey`, `projectId` y `storageBucket`, con los valores de `.env.development`.
+2. Elige el entorno arriba a la derecha y escribe ahí `email` y `password` de una cuenta de prueba, no la tuya.
+3. Corre "Crear cuenta" y luego la petición que quieras. Para probarlas todas en orden, selecciona la colección y toca **Run** y **Start run**; al final borra lo que creó, menos la cuenta y los votos.
+
+Córrela completa solo en dev: mientras corre, publica jugadas y tips que los demás pueden ver. Para consultar prod hay otro entorno, `la-jugada-prod.postman_environment.json`, con los valores de `.env.production`. Al cambiar de uno a otro, vuelve a correr "Entrar".
+
 ### Lovable
 
 Lovable arma la app con lo que hay en git. Como los `.env` no se suben, su vista previa y lo que publique salen como demostración, sin cuentas. Tampoco sirve ponerlos en Secrets: pide que los valores `VITE_` estén [en archivos `.env` dentro de git](https://docs.lovable.dev/features/secrets).

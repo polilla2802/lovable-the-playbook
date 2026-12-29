@@ -12,6 +12,7 @@ import { useEffect, type ReactNode } from "react";
 
 import { AppShell } from "@/components/jugada/app-shell";
 import { ScoreboardProvider } from "@/hooks/use-scoreboard";
+import { SessionProvider } from "@/hooks/use-session";
 import { Toaster } from "@/components/ui/sonner";
 
 import appCss from "../styles.css?url";
@@ -147,22 +148,24 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <ScoreboardProvider><AppShell><Outlet /></AppShell><Toaster position="top-center" toastOptions={{style:{background:"var(--cuero-800)",color:"var(--papel)",borderColor:"var(--oro-sombra)"},actionButtonStyle:{background:"var(--oro)",color:"var(--cuero-900)"}}} /></ScoreboardProvider> breaks all child routes. */}
-      <ScoreboardProvider>
-        <AppShell>
-          <Outlet />
-        </AppShell>
-        <Toaster
-          position="top-center"
-          toastOptions={{
-            style: {
-              background: "var(--cuero-800)",
-              color: "var(--papel)",
-              borderColor: "var(--oro-sombra)",
-            },
-            actionButtonStyle: { background: "var(--oro)", color: "var(--cuero-900)" },
-          }}
-        />
-      </ScoreboardProvider>
+      <SessionProvider>
+        <ScoreboardProvider>
+          <AppShell>
+            <Outlet />
+          </AppShell>
+          <Toaster
+            position="top-center"
+            toastOptions={{
+              style: {
+                background: "var(--cuero-800)",
+                color: "var(--papel)",
+                borderColor: "var(--oro-sombra)",
+              },
+              actionButtonStyle: { background: "var(--oro)", color: "var(--cuero-900)" },
+            }}
+          />
+        </ScoreboardProvider>
+      </SessionProvider>
     </QueryClientProvider>
   );
 }

@@ -1,0 +1,19 @@
+rules_version = '2';
+
+// Cada quien sube y borra en su carpeta. La app muestra las imágenes con el enlace que Firebase
+// genera al subirlas, así que nadie más necesita permiso de lectura aquí.
+service firebase.storage {
+  match /b/{bucket}/o {
+    match /users/{uid}/images/{image} {
+      function isOwner() {
+        return request.auth != null && request.auth.uid == uid;
+      }
+
+      allow get, delete: if isOwner();
+      // Cada imagen es nueva: no se puede reemplazar una que ya existe.
+      allow create: if isOwner()
+        && request.resource.contentType == 'image/jpeg'
+        && request.resource.size < 2 * 1024 * 1024;
+    }
+  }
+}

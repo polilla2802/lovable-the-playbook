@@ -45,7 +45,7 @@ export function SignInGate({ children }: { children: string }) {
       <KeyRound />
       <p>{children}</p>
       <SignInLink className="primary-button">
-        ENTRAR A MI CUENTA <ArrowRight size={19} />
+        ENTRAR A MI CUENTA <ArrowRight size={22} />
       </SignInLink>
     </div>
   );

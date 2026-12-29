@@ -51,7 +51,7 @@ export function PlayRating({ playId, rating }: { playId: string; rating?: Rating
               });
             }}
           >
-            <Star size={28} strokeWidth={1.4} />
+            <Star size={30} strokeWidth={1.4} />
           </button>
         ))}
       </div>

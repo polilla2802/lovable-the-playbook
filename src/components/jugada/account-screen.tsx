@@ -161,7 +161,7 @@ function SignInForm({ onSignedIn }: { onSignedIn: () => void }) {
           </p>
         )}
         <button className="primary-button" disabled={busy}>
-          {isSubmitting ? "UN MOMENTO…" : submitLabels[mode]} <ArrowRight size={19} />
+          {isSubmitting ? "UN MOMENTO…" : submitLabels[mode]} <ArrowRight size={22} />
         </button>
       </form>
       {mode === "entrar" && (
@@ -247,16 +247,16 @@ function Profile({ session }: { session: Extract<Session, { status: "signedIn" }
       />
       <nav className="account-links" aria-label="Lo tuyo">
         <Link to="/jugadas" search={{ lista: "mias" }}>
-          <Layers size={19} strokeWidth={1.5} /> Mis jugadas <ChevronRight size={18} />
+          <Layers size={22} strokeWidth={1.5} /> Mis jugadas <ChevronRight size={21} />
         </Link>
         <Link to="/jugadas" search={{ lista: "guardadas" }}>
-          <Bookmark size={19} strokeWidth={1.5} /> Jugadas guardadas <ChevronRight size={18} />
+          <Bookmark size={22} strokeWidth={1.5} /> Jugadas guardadas <ChevronRight size={21} />
         </Link>
         <Link to="/tips" search={{ lista: "mios" }}>
-          <Lightbulb size={19} strokeWidth={1.5} /> Mis tips <ChevronRight size={18} />
+          <Lightbulb size={22} strokeWidth={1.5} /> Mis tips <ChevronRight size={21} />
         </Link>
         <Link to="/marcador">
-          <Trophy size={19} strokeWidth={1.5} /> Mi marcador <ChevronRight size={18} />
+          <Trophy size={22} strokeWidth={1.5} /> Mi marcador <ChevronRight size={21} />
         </Link>
       </nav>
       <AliasForm uid={session.uid} alias={session.alias} />

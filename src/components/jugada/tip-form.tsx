@@ -105,7 +105,7 @@ export function TipForm({ tip }: { tip: Tip | null }) {
         </p>
       )}
       <button className="primary-button" disabled={save.isPending}>
-        {save.isPending ? "GUARDANDO…" : "GUARDAR TIP"} <ArrowRight size={19} />
+        {save.isPending ? "GUARDANDO…" : "GUARDAR TIP"} <ArrowRight size={22} />
       </button>
     </form>
   );

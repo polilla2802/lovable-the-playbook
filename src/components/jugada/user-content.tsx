@@ -13,11 +13,11 @@ export function Byline({ content }: { content: UserContent }) {
   if (content.ownerId !== uid) return <span className="byline">Por {content.authorName}</span>;
   return content.visibility === "private" ? (
     <span className="byline">
-      <Lock size={13} /> Solo tú
+      <Lock size={17} /> Solo tú
     </span>
   ) : (
     <span className="byline">
-      <Globe size={13} /> Visible para todos
+      <Globe size={17} /> Visible para todos
     </span>
   );
 }
@@ -27,7 +27,7 @@ export function RatingLabel({ rating }: { rating: Rating | undefined }) {
   if (!average) return null;
   return (
     <span className="rating-label" aria-label={`${average} de 5, ${rating.count} calificaciones`}>
-      <Star size={13} /> {average} <small>({rating.count})</small>
+      <Star size={17} /> {average} <small>({rating.count})</small>
     </span>
   );
 }

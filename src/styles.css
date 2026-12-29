@@ -79,7 +79,7 @@ body {
   background: var(--cuero-900);
   color: var(--papel);
   font-family: "Crimson Pro", Georgia, serif;
-  font-size: 18px;
+  font-size: 19px;
   -webkit-tap-highlight-color: transparent;
 }
 button,
@@ -150,8 +150,8 @@ svg {
   padding-top: env(safe-area-inset-top);
   gap: 10px;
   font-family: "Bebas Neue", sans-serif;
-  letter-spacing: 1.6px;
-  font-size: 13px;
+  letter-spacing: 1.4px;
+  font-size: 16px;
   color: var(--oro-medio);
 }
 .utility-header > a {
@@ -159,21 +159,26 @@ svg {
   align-items: center;
   gap: 10px;
   color: var(--oro);
+  white-space: nowrap;
+}
+.utility-header > a:first-child {
+  flex: none;
+  min-height: 48px;
 }
 .utility-header > span {
   display: flex;
   gap: 5px;
   align-items: center;
-  font-size: 10px;
-  letter-spacing: 1.4px;
+  font-size: 14px;
+  letter-spacing: 1px;
 }
 .brand-diamond {
-  width: 23px;
-  height: 23px;
+  width: 26px;
+  height: 26px;
   display: grid;
   place-items: center;
   font:
-    18px "Amarante",
+    20px "Amarante",
     serif;
   border: 1px solid var(--oro-sombra);
   transform: rotate(-7deg);
@@ -221,17 +226,17 @@ svg {
 }
 .eyebrow {
   font:
-    12px "Bebas Neue",
+    15px "Bebas Neue",
     sans-serif;
-  letter-spacing: 2px;
+  letter-spacing: 1.6px;
   color: var(--oro-medio);
 }
 .cover-heading {
   text-align: center;
 }
 .cover-heading > .eyebrow {
-  font-size: 10px;
-  letter-spacing: 2px;
+  font-size: 15px;
+  letter-spacing: 1.6px;
 }
 .foil-title {
   font-family: "Amarante", Georgia, serif;
@@ -255,7 +260,7 @@ svg {
   margin-bottom: 5px;
 }
 .tagline {
-  font-size: 21px;
+  font-size: 23px;
   color: var(--papel-sombra);
   font-style: italic;
 }
@@ -318,9 +323,9 @@ svg {
   display: flex;
   justify-content: space-between;
   font:
-    10px "Bebas Neue",
+    15px "Bebas Neue",
     sans-serif;
-  letter-spacing: 1.5px;
+  letter-spacing: 1.2px;
   color: var(--gris-foto);
   padding-bottom: 9px;
   border-bottom: 1px solid var(--papel-sombra);
@@ -352,9 +357,9 @@ svg {
   stroke: none;
   fill: var(--gris-foto);
   font:
-    3.6px "Bebas Neue",
+    5.8px "Bebas Neue",
     sans-serif;
-  letter-spacing: 0.4px;
+  letter-spacing: 0.3px;
   text-anchor: middle;
 }
 .tactic-board .node-her {
@@ -387,7 +392,7 @@ svg {
   gap: 10px;
   justify-content: center;
   font:
-    10px "Bebas Neue",
+    14px "Bebas Neue",
     sans-serif;
   letter-spacing: 0.5px;
   margin-top: 7px;
@@ -398,21 +403,21 @@ svg {
   gap: 9px;
   align-items: center;
   font:
-    11px "Bebas Neue",
+    16px "Bebas Neue",
     sans-serif;
-  letter-spacing: 1.2px;
+  letter-spacing: 1px;
   color: var(--gris-foto);
 }
 .card-meta > span:first-child {
   border: 1px solid var(--cuero-500);
-  padding: 3px 6px;
+  padding: 4px 8px;
 }
 .card-meta > span:last-child {
   text-transform: uppercase;
 }
 .play-card h2 {
   font:
-    29px/0.98 "Amarante",
+    31px/0.98 "Amarante",
     serif;
   text-transform: uppercase;
   margin: 12px 0 14px;
@@ -420,7 +425,7 @@ svg {
 }
 .play-quote {
   font:
-    italic 25px/1.2 "Crimson Pro",
+    italic 26px/1.2 "Crimson Pro",
     Georgia,
     serif;
 }
@@ -429,10 +434,11 @@ svg {
 }
 .stat-strip {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   gap: 7px;
   font:
-    13px "Bebas Neue",
+    17px "Bebas Neue",
     sans-serif;
   letter-spacing: 0.7px;
 }
@@ -444,7 +450,7 @@ svg {
 }
 .stat-strip b {
   font-weight: 400;
-  font-size: 17px;
+  font-size: 23px;
 }
 .stat-strip.on-paper {
   padding-top: 13px;
@@ -466,22 +472,23 @@ svg {
 }
 .handwritten {
   font:
-    16px "Kaushan Script",
+    20px "Kaushan Script",
     cursive;
   color: var(--gris-foto);
 }
 .play-card > .handwritten {
   text-align: center;
-  font-size: 12px;
+  text-wrap: balance;
+  font-size: 18px;
   margin-top: 16px;
 }
 .primary-button {
   width: 100%;
-  min-height: 54px;
+  min-height: 60px;
   background: linear-gradient(180deg, var(--oro-luz), var(--oro));
   color: var(--cuero-900);
   font:
-    19px "Bebas Neue",
+    24px "Bebas Neue",
     sans-serif;
   letter-spacing: 1.3px;
   display: flex;
@@ -509,6 +516,9 @@ svg {
 .primary-button > svg:last-child {
   margin-right: 16px;
 }
+.primary-button > svg:only-child {
+  margin-inline: 0;
+}
 .text-link {
   min-height: 48px;
   display: flex;
@@ -516,7 +526,7 @@ svg {
   justify-content: center;
   align-items: center;
   color: var(--oro-medio);
-  font-size: 17px;
+  font-size: 21px;
 }
 .text-link:hover {
   color: var(--oro-luz);
@@ -529,20 +539,21 @@ svg {
 .session-strip > .eyebrow {
   display: block;
   text-align: center;
-  font-size: 10px;
-  letter-spacing: 2px;
+  font-size: 16px;
+  letter-spacing: 1.6px;
   margin-bottom: 12px;
 }
 .home-footnote {
   text-align: center;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
+  text-wrap: balance;
   color: var(--oro-medio);
   font-style: italic;
-  font-size: 14px;
+  font-size: 18px;
   margin: 24px -10px 0;
+}
+.home-footnote svg {
+  display: inline;
+  vertical-align: -3px;
 }
 .bottom-nav {
   position: fixed;
@@ -559,19 +570,19 @@ svg {
   box-shadow: 0 -4px 14px color-mix(in srgb, var(--cuero-900) 50%, transparent);
 }
 .bottom-nav a {
-  min-height: 57px;
+  min-height: 60px;
   display: flex;
   align-items: center;
   justify-content: center;
   flex-direction: column;
-  gap: 6px;
+  gap: 5px;
   font:
-    13px "Bebas Neue",
+    16px "Bebas Neue",
     sans-serif;
   letter-spacing: 1px;
   color: var(--papel-sombra);
   position: relative;
-  opacity: 0.65;
+  opacity: 0.8;
 }
 .bottom-nav a.active {
   color: var(--oro);
@@ -605,7 +616,7 @@ svg {
 }
 .desktop-marginal > span {
   font:
-    11px "Bebas Neue",
+    14px "Bebas Neue",
     sans-serif;
   letter-spacing: 2px;
 }
@@ -628,7 +639,7 @@ svg {
 }
 .desktop-marginal small {
   font:
-    10px/1.8 "Cinzel",
+    13px/1.7 "Cinzel",
     serif;
   letter-spacing: 1px;
   opacity: 0.75;
@@ -639,6 +650,7 @@ svg {
 .page-heading {
   text-align: center;
   margin-bottom: 25px;
+  text-wrap: balance;
 }
 .page-heading .foil-title {
   font-size: 41px;
@@ -648,11 +660,8 @@ svg {
 }
 .page-heading > p:last-of-type {
   font-style: italic;
-  font-size: 18px;
+  font-size: 20px;
   color: var(--papel-sombra);
-}
-.page-heading .eyebrow {
-  font-size: 10px;
 }
 .page-heading .ornament {
   margin-bottom: 0;
@@ -671,7 +680,7 @@ svg {
   background: transparent;
   color: var(--oro-medio);
   font:
-    19px "Bebas Neue",
+    21px "Bebas Neue",
     sans-serif;
   letter-spacing: 1px;
 }
@@ -692,7 +701,7 @@ svg {
   background: none;
   color: var(--papel-sombra);
   font:
-    15px "Bebas Neue",
+    18px "Bebas Neue",
     sans-serif;
   letter-spacing: 1px;
   border-bottom: 1px solid transparent;
@@ -710,7 +719,7 @@ svg {
 }
 .level-heading > span {
   font:
-    25px "Cinzel",
+    27px "Cinzel",
     serif;
   color: var(--oro-sombra);
   width: 41px;
@@ -721,14 +730,15 @@ svg {
 }
 .level-heading h2 {
   font:
-    19px "Amarante",
+    23px "Amarante",
     serif;
   text-transform: uppercase;
   color: var(--oro);
 }
 .level-heading p {
-  font-size: 15px;
+  font-size: 18px;
   line-height: 1.2;
+  text-wrap: balance;
   color: var(--papel-sombra);
   margin-top: 5px;
 }
@@ -745,7 +755,7 @@ svg {
 }
 .play-row h3 {
   font:
-    22px "Amarante",
+    24px "Amarante",
     serif;
   margin-bottom: 6px;
   color: var(--papel);
@@ -755,7 +765,7 @@ svg {
   text-overflow: ellipsis;
   overflow: hidden;
   color: var(--papel-sombra);
-  font-size: 17px;
+  font-size: 19px;
   font-style: italic;
 }
 .play-row > svg {
@@ -766,30 +776,25 @@ svg {
 }
 .row-details {
   display: flex;
-  justify-content: space-between;
-  gap: 8px;
+  flex-wrap: wrap;
+  gap: 10px;
   margin-top: 12px;
   align-items: center;
 }
 .type-label {
   font:
-    10px "Bebas Neue",
+    15px "Bebas Neue",
     sans-serif;
   letter-spacing: 1px;
   text-transform: uppercase;
-  padding: 3px 5px;
+  padding: 3px 7px;
   border: 1px solid var(--cuero-500);
   color: var(--papel-sombra);
 }
 .row-details .stat-strip {
-  gap: 10px;
-  font-size: 10px;
-}
-.row-details .stat-strip b {
-  font-size: 13px;
-}
-.row-details .stat-strip svg {
-  width: 11px;
+  flex: 1 0 100%;
+  justify-content: flex-start;
+  gap: 4px 14px;
 }
 .empty-state {
   text-align: center;
@@ -816,7 +821,7 @@ svg {
 }
 .manual-preface p {
   color: var(--papel-sombra);
-  font-size: 19px;
+  font-size: 20px;
   line-height: 1.35;
 }
 .chapter-row {
@@ -829,21 +834,18 @@ svg {
 }
 .chapter-number {
   font:
-    28px "Bebas Neue",
+    30px "Bebas Neue",
     sans-serif;
   color: var(--oro-sombra);
 }
-.chapter-row .eyebrow {
-  font-size: 10px;
-}
 .chapter-row h2 {
   font:
-    22px/1.1 "Amarante",
+    24px/1.1 "Amarante",
     serif;
   margin: 5px 0 8px;
 }
 .chapter-row p {
-  font-size: 16px;
+  font-size: 18px;
   line-height: 1.25;
   color: var(--papel-sombra);
 }
@@ -859,13 +861,13 @@ svg {
 }
 .manual-rule p {
   font:
-    italic 24px "Crimson Pro",
+    italic 26px "Crimson Pro",
     serif;
   margin: 12px 0 7px;
 }
 .manual-rule > span:last-child {
   color: var(--papel-sombra);
-  font-size: 16px;
+  font-size: 19px;
 }
 .scoreboard {
   border: 2px solid var(--cuero-500);
@@ -878,7 +880,7 @@ svg {
   justify-content: space-between;
   color: var(--oro-medio);
   font:
-    10px "Bebas Neue",
+    16px "Bebas Neue",
     sans-serif;
   letter-spacing: 1px;
   margin-bottom: 13px;
@@ -893,7 +895,7 @@ svg {
 }
 .score-tile strong {
   font:
-    54px "Bebas Neue",
+    56px "Bebas Neue",
     sans-serif;
   display: block;
   background: linear-gradient(
@@ -909,9 +911,9 @@ svg {
 .score-tile > span {
   display: block;
   font:
-    12px "Bebas Neue",
+    18px "Bebas Neue",
     sans-serif;
-  letter-spacing: 2px;
+  letter-spacing: 1.4px;
   margin-top: 8px;
   color: var(--papel-sombra);
 }
@@ -923,9 +925,9 @@ svg {
   margin-top: 12px;
   padding-top: 9px;
   font:
-    11px "Bebas Neue",
+    16px "Bebas Neue",
     sans-serif;
-  letter-spacing: 1px;
+  letter-spacing: 0.6px;
   color: var(--oro-medio);
 }
 .effectiveness > b {
@@ -934,9 +936,9 @@ svg {
 }
 .section-label {
   font:
-    16px "Bebas Neue",
+    21px "Bebas Neue",
     sans-serif;
-  letter-spacing: 1.6px;
+  letter-spacing: 1.4px;
   color: var(--oro);
   margin: 28px 0 16px;
   display: flex;
@@ -951,17 +953,17 @@ svg {
   gap: 8px;
   align-items: center;
   font:
-    13px "Bebas Neue",
+    19px "Bebas Neue",
     sans-serif;
   letter-spacing: 1px;
 }
 .breakdown-row small {
   color: var(--papel-sombra);
-  font-size: 12px;
+  font-size: 18px;
   white-space: nowrap;
 }
 .result-bar {
-  height: 7px;
+  height: 9px;
   background: var(--cuero-700);
   display: flex;
   margin: 8px 0;
@@ -976,7 +978,7 @@ svg {
   display: flex;
   gap: 14px;
   font:
-    11px "Bebas Neue",
+    18px "Bebas Neue",
     sans-serif;
   letter-spacing: 0.5px;
 }
@@ -997,24 +999,30 @@ svg {
   color: var(--oro);
 }
 .ranking .eyebrow {
-  font-size: 10px;
-  letter-spacing: 1px;
+  font-size: 16px;
+  letter-spacing: 0.8px;
 }
 .ranking a {
   font:
-    19px/1.1 "Amarante",
+    21px/1.1 "Amarante",
     serif;
   display: flex;
+  min-height: 48px;
   gap: 6px;
   align-items: center;
 }
+.ranking p {
+  font-size: 21px;
+  line-height: 1.25;
+}
 .ranking small {
-  font-size: 14px;
+  font-size: 18px;
+  line-height: 1.3;
   color: var(--papel-sombra);
 }
 .history-row {
   display: grid;
-  grid-template-columns: 20px minmax(0, 1fr) auto;
+  grid-template-columns: 22px minmax(0, 1fr) auto;
   gap: 10px;
   align-items: center;
   padding: 13px 0;
@@ -1025,13 +1033,13 @@ svg {
   background: none;
 }
 .history-row b {
-  font-size: 18px;
+  font-size: 20px;
   font-weight: 500;
   display: block;
 }
 .history-row small {
   display: block;
-  font-size: 14px;
+  font-size: 17px;
   color: var(--papel-sombra);
   margin-top: 3px;
 }
@@ -1039,7 +1047,7 @@ svg {
   color: var(--oro);
   background: transparent;
   font:
-    13px "Bebas Neue",
+    17px "Bebas Neue",
     sans-serif;
   min-width: 48px;
   min-height: 48px;
@@ -1049,12 +1057,12 @@ svg {
 }
 .quiet-empty {
   font-style: italic;
-  font-size: 17px;
+  font-size: 21px;
   color: var(--papel-sombra);
   line-height: 1.4;
 }
 .session-note {
-  font-size: 13px;
+  font-size: 17px;
   font-style: italic;
   color: var(--oro-medio);
   margin-top: 27px;
@@ -1103,7 +1111,7 @@ svg {
 }
 .sheet-title {
   font:
-    33px/1 "Amarante",
+    34px/1 "Amarante",
     serif !important;
   text-transform: uppercase;
   margin: 15px 0 11px;
@@ -1115,7 +1123,7 @@ svg {
   gap: 6px;
   color: var(--gris-foto);
   font:
-    16px "Crimson Pro",
+    19px "Crimson Pro",
     serif;
 }
 .quote-block {
@@ -1130,7 +1138,7 @@ svg {
   align-items: center;
   gap: 6px;
   font:
-    14px "Bebas Neue",
+    18px "Bebas Neue",
     sans-serif;
   letter-spacing: 1px;
   min-height: 48px;
@@ -1142,13 +1150,13 @@ svg {
 }
 .sheet-section h3 {
   font:
-    16px "Bebas Neue",
+    20px "Bebas Neue",
     sans-serif;
   letter-spacing: 1.5px;
   margin-bottom: 10px;
 }
 .sheet-section p {
-  font-size: 21px;
+  font-size: 22px;
   line-height: 1.35;
 }
 .sheet-section ol {
@@ -1160,14 +1168,14 @@ svg {
 }
 .sheet-section li {
   display: grid;
-  grid-template-columns: 23px minmax(0, 1fr);
+  grid-template-columns: 24px minmax(0, 1fr);
   gap: 10px;
-  font-size: 19px;
+  font-size: 21px;
   line-height: 1.35;
 }
 .sheet-section li > span {
   font:
-    20px "Bebas Neue",
+    22px "Bebas Neue",
     sans-serif;
   color: var(--gris-foto);
 }
@@ -1178,7 +1186,7 @@ svg {
 .exit-section small {
   display: block;
   margin-top: 12px;
-  font-size: 15px;
+  font-size: 18px;
   color: var(--gris-foto);
 }
 .sheet-action {
@@ -1189,9 +1197,6 @@ svg {
 .sheet-action .primary-button {
   box-shadow: none;
 }
-.sheet-action .primary-button svg:first-child {
-  margin-left: 0;
-}
 .result-picker {
   padding: 22px 0 10px;
 }
@@ -1200,18 +1205,18 @@ svg {
 }
 .result-picker h2 {
   font:
-    31px "Amarante",
+    32px "Amarante",
     serif;
   margin: 10px 0;
 }
 .result-picker > p:not(.eyebrow) {
   color: var(--gris-foto);
-  font-size: 18px;
+  font-size: 20px;
   margin-bottom: 22px;
 }
 .result-option {
   display: grid;
-  grid-template-columns: 22px minmax(0, 1fr) 18px;
+  grid-template-columns: 24px minmax(0, 1fr) 20px;
   gap: 12px;
   align-items: center;
   min-height: 58px;
@@ -1222,7 +1227,7 @@ svg {
   text-align: left;
   padding: 10px 14px;
   color: var(--cuero-900);
-  font-size: 19px;
+  font-size: 21px;
 }
 .result-option:hover {
   background: var(--papel-sombra);
@@ -1267,7 +1272,7 @@ svg {
   margin: 7px 10px 0 0;
 }
 .chapter-note {
-  font-size: 21px;
+  font-size: 23px;
   margin: 30px 0;
   text-align: center;
 }
@@ -1275,7 +1280,7 @@ svg {
   display: block;
   text-align: center;
   font:
-    13px "Cinzel",
+    16px "Cinzel",
     serif;
   color: var(--gris-foto);
 }
@@ -1285,13 +1290,13 @@ svg {
   margin-top: 25px;
 }
 .traffic-signals p {
-  font-size: 18px;
+  font-size: 20px;
   border-left: 4px solid currentColor;
   padding: 6px 0 6px 13px;
 }
 .traffic-signals b {
   font:
-    14px "Bebas Neue",
+    18px "Bebas Neue",
     sans-serif;
   display: block;
   letter-spacing: 1px;
@@ -1357,7 +1362,7 @@ svg {
   color: var(--oro-medio);
 }
 .account-link > span {
-  max-width: 130px;
+  max-width: 150px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -1389,14 +1394,14 @@ svg {
 }
 .place-filter select {
   width: 100%;
-  min-height: 50px;
-  padding: 0 44px 0 42px;
+  min-height: 52px;
+  padding: 0 46px 0 45px;
   appearance: none;
   background: none;
   color: inherit;
   cursor: pointer;
   font:
-    17px "Bebas Neue",
+    20px "Bebas Neue",
     sans-serif;
   letter-spacing: 1px;
 }
@@ -1423,13 +1428,13 @@ svg {
   justify-content: center;
   white-space: nowrap;
   font:
-    15px "Bebas Neue",
+    18px "Bebas Neue",
     sans-serif;
   letter-spacing: 1px;
   color: var(--papel-sombra);
 }
 .list-tabs a {
-  flex: 1;
+  flex: 1 0 auto;
   border-bottom: 3px solid transparent;
 }
 .list-tabs a.selected {
@@ -1455,7 +1460,7 @@ svg {
 .category-tabs a {
   flex: 1 0 auto;
   padding: 0 8px;
-  font-size: 14px;
+  font-size: 17px;
   letter-spacing: 0.6px;
   color: var(--oro-medio);
 }
@@ -1466,7 +1471,7 @@ svg {
 }
 .secondary-button {
   width: 100%;
-  min-height: 50px;
+  min-height: 52px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1477,7 +1482,7 @@ svg {
   border-radius: 2px;
   color: var(--oro);
   font:
-    17px "Bebas Neue",
+    20px "Bebas Neue",
     sans-serif;
   letter-spacing: 1.2px;
 }
@@ -1521,7 +1526,7 @@ button.text-link {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  font-size: 17px;
+  font-size: 18px;
   color: var(--oro-medio);
 }
 .rating-label > svg {
@@ -1532,10 +1537,10 @@ button.text-link {
   min-width: 0;
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 5px;
   color: var(--papel-sombra);
   font:
-    13px "Bebas Neue",
+    17px "Bebas Neue",
     sans-serif;
   letter-spacing: 0.6px;
 }
@@ -1546,9 +1551,6 @@ button.text-link {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-.row-details .stat-strip {
-  flex: none;
 }
 .rating-label small {
   font-size: inherit;
@@ -1564,7 +1566,7 @@ button.text-link {
 }
 .tip-row h3 {
   font:
-    22px/1.1 "Amarante",
+    24px/1.1 "Amarante",
     serif;
   margin-bottom: 7px;
   overflow-wrap: anywhere;
@@ -1578,7 +1580,7 @@ button.text-link {
   -webkit-line-clamp: 2;
   overflow: hidden;
   overflow-wrap: anywhere;
-  font-size: 17px;
+  font-size: 19px;
   line-height: 1.3;
   color: var(--papel-sombra);
 }
@@ -1590,7 +1592,7 @@ button.text-link {
 }
 .form-intro {
   margin-bottom: 18px;
-  font-size: 18px;
+  font-size: 20px;
   line-height: 1.35;
   color: var(--papel-sombra);
 }
@@ -1606,7 +1608,7 @@ button.text-link {
   padding: 0;
   margin-bottom: 8px;
   font:
-    15px "Bebas Neue",
+    18px "Bebas Neue",
     sans-serif;
   letter-spacing: 1.2px;
   color: var(--oro);
@@ -1620,7 +1622,7 @@ button.text-link {
   border-radius: 2px;
   color: var(--papel);
   font:
-    19px/1.35 "Crimson Pro",
+    20px/1.35 "Crimson Pro",
     Georgia,
     serif;
 }
@@ -1639,7 +1641,7 @@ button.text-link {
 .field-hint,
 .field-error {
   margin-top: 6px;
-  font-size: 17px;
+  font-size: 18px;
   line-height: 1.3;
   color: var(--papel-sombra);
 }
@@ -1659,7 +1661,7 @@ legend + .field-error {
   padding: 11px 13px;
   border: 1px solid var(--fallo);
   border-radius: 2px;
-  font-size: 17px;
+  font-size: 18px;
   line-height: 1.35;
 }
 .choices {
@@ -1678,7 +1680,7 @@ legend + .field-error {
   cursor: pointer;
   color: var(--oro-medio);
   font:
-    17px "Bebas Neue",
+    19px "Bebas Neue",
     sans-serif;
   letter-spacing: 1px;
 }
@@ -1753,7 +1755,7 @@ input:focus-visible + .image-picker {
   gap: 14px;
   margin: 18px 0 0;
   font:
-    14px "Bebas Neue",
+    17px "Bebas Neue",
     sans-serif;
   color: var(--oro-medio);
 }
@@ -1770,7 +1772,7 @@ input:focus-visible + .image-picker {
   align-items: center;
   gap: 13px;
   border-bottom: 1px solid color-mix(in srgb, var(--oro-sombra) 30%, transparent);
-  font-size: 19px;
+  font-size: 21px;
 }
 .account-links svg {
   color: var(--oro-medio);
@@ -1818,7 +1820,7 @@ input:focus-visible + .image-picker {
   fill: currentColor;
 }
 .sheet-section .rating-summary {
-  font-size: 17px;
+  font-size: 19px;
   color: var(--gris-foto);
 }
 .sheet-tools {
@@ -1838,7 +1840,7 @@ input:focus-visible + .image-picker {
   border-radius: 2px;
   color: var(--cuero-900);
   font:
-    16px "Bebas Neue",
+    19px "Bebas Neue",
     sans-serif;
   letter-spacing: 1px;
 }
@@ -1855,7 +1857,7 @@ input:focus-visible + .image-picker {
 }
 .delete-confirm > p {
   margin-bottom: 12px;
-  font-size: 18px;
+  font-size: 20px;
   line-height: 1.3;
 }
 .instant-photo {
@@ -1879,7 +1881,7 @@ input:focus-visible + .image-picker {
 }
 .tip-body {
   margin: 20px 0 26px;
-  font-size: 21px;
+  font-size: 22px;
   line-height: 1.5;
   white-space: pre-line;
   overflow-wrap: anywhere;
@@ -1912,29 +1914,20 @@ input:focus-visible + .image-picker {
   .card-stage {
     margin-top: 27px;
   }
-  .play-quote {
-    font-size: 25px;
-  }
   .home-footnote {
-    font-size: 12px;
+    font-size: 17px;
   }
   .section-screen {
     padding: 28px 21px 12px;
-  }
-  .row-details .stat-strip {
-    gap: 6px;
-  }
-  .row-details .stat-strip svg {
-    display: none;
   }
   .page-heading .foil-title {
     font-size: 38px;
   }
   .page-heading > p:last-of-type {
-    font-size: 17px;
+    font-size: 19px;
   }
   .play-card h2 {
-    font-size: 27px;
+    font-size: 30px;
   }
   .board-legend {
     gap: 9px;
@@ -1951,34 +1944,62 @@ input:focus-visible + .image-picker {
     font-size: 48px;
   }
   .cover-heading > .eyebrow {
-    font-size: 9px;
-    letter-spacing: 1.5px;
+    font-size: 14px;
+    letter-spacing: 1px;
   }
   .play-card {
     padding-inline: 14px;
   }
   .primary-button {
-    font-size: 17px;
+    font-size: 21px;
     gap: 8px;
   }
   .stat-strip {
-    font-size: 11px;
+    gap: 5px;
+    font-size: 15px;
+    letter-spacing: 0.4px;
+  }
+  .stat-strip > span {
+    gap: 3px;
   }
   .stat-strip b {
-    font-size: 15px;
+    font-size: 20px;
+  }
+  .stat-strip svg {
+    width: 15px;
+  }
+  .row-details .stat-strip {
+    gap: 4px 10px;
   }
   .board-legend {
-    gap: 7px;
-    font-size: 9px;
-  }
-  .utility-header > span {
-    font-size: 9px;
+    gap: 8px;
+    font-size: 13px;
   }
   .ranking {
     padding: 13px 10px;
   }
+  .effectiveness {
+    flex-wrap: wrap;
+  }
+  .effectiveness > b {
+    order: -1;
+    flex: 1 0 100%;
+    text-align: center;
+  }
+  .list-tabs {
+    gap: 6px;
+  }
+  .list-tabs a {
+    font-size: 16px;
+    letter-spacing: 0.4px;
+  }
+  .category-tabs a {
+    padding: 0 5px;
+    font-size: 16px;
+    letter-spacing: 0.4px;
+  }
   .ranking a {
-    font-size: 17px;
+    font-size: 20px;
   }
   .section-screen {
     padding-inline: 19px;
@@ -2027,7 +2048,7 @@ input:focus-visible + .image-picker {
     margin: 11px 0;
   }
   .play-card .play-quote {
-    font-size: 24px;
+    font-size: 26px;
     min-height: 0;
   }
   .play-card .stat-strip {
@@ -2048,4 +2069,12 @@ html {
   scroll-margin-block: 18px;
 }
 [data-sonner-toaster]{z-index:100!important;pointer-events:auto!important}[data-sonner-toast]{pointer-events:auto!important}
+[data-sonner-toaster] [data-sonner-toast][data-styled="true"] {
+  font-size: 17px;
+}
+[data-sonner-toaster] [data-sonner-toast][data-styled="true"] [data-button] {
+  height: 40px;
+  padding-inline: 14px;
+  font-size: 17px;
+}
 .play-sheet>[aria-label="Deslizar para cerrar"]{height:32px;width:96px;background:transparent;margin-top:4px}.play-sheet>[aria-label="Deslizar para cerrar"]>span{background:var(--papel-sombra)}

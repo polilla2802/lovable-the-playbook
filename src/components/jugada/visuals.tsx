@@ -60,14 +60,14 @@ export function TacticBoard({ play, animate = false }: { play: Play; animate?: b
             {node.kind === "you" ? (
               <>
                 <circle cx={node.x} cy={node.y} r="4" />
-                <text x={node.x} y={node.y + 10}>
+                <text x={node.x} y={node.y + 11.2}>
                   TÚ
                 </text>
               </>
             ) : node.kind === "her" ? (
               <>
                 <path d={`M${node.x - 3} ${node.y - 3}l6 6m0-6-6 6`} />
-                <text x={node.x} y={node.y - 7}>
+                <text x={node.x} y={node.y - 6.4}>
                   ELLA
                 </text>
               </>
@@ -76,7 +76,7 @@ export function TacticBoard({ play, animate = false }: { play: Play; animate?: b
             ) : (
               <>
                 <rect x={node.x} y={node.y} width={node.w} height={node.h} rx="0.7" />
-                <text x={node.x + (node.w ?? 0) / 2} y={node.y + (node.h ?? 0) + 6}>
+                <text x={node.x + (node.w ?? 0) / 2} y={node.y + (node.h ?? 0) + 7}>
                   {node.label}
                 </text>
               </>
@@ -98,15 +98,15 @@ export function StatStrip({ stats, paper = false }: { stats: Stats; paper?: bool
   return (
     <div className={`stat-strip ${paper ? "on-paper" : ""}`}>
       <span>
-        <Footprints size={14} />
+        <Footprints size={18} />
         <b>{stats.uses}</b> usos
       </span>
       <span className="success">
-        <Check size={14} />
+        <Check size={18} />
         <b>{stats.successes}</b> éxitos
       </span>
       <span className="failure">
-        <X size={14} />
+        <X size={18} />
         <b>{stats.failures}</b> fallos
       </span>
     </div>

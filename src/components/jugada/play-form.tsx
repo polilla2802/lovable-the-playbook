@@ -256,7 +256,7 @@ export function PlayForm({ play }: { play: UserPlay | null }) {
         </p>
       )}
       <button className="primary-button" disabled={save.isPending}>
-        {save.isPending ? "GUARDANDO…" : "GUARDAR JUGADA"} <ArrowRight size={19} />
+        {save.isPending ? "GUARDANDO…" : "GUARDAR JUGADA"} <ArrowRight size={22} />
       </button>
     </form>
   );

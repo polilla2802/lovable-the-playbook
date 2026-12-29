@@ -36,7 +36,7 @@ function TipList({ lista, categoria }: TipSearch) {
               <Byline content={tip} />
             </div>
           </div>
-          <ChevronRight size={19} />
+          <ChevronRight size={22} />
         </Link>
       ))}
       {!tips.length && (
@@ -112,7 +112,7 @@ export function TipsScreen(props: TipSearch) {
             ))}
           </nav>
           <Link to="/tips/nuevo" className="primary-button">
-            <Plus size={19} /> COMPARTIR UN TIP
+            <Plus size={22} /> COMPARTIR UN TIP
           </Link>
           <TipList {...(lista && { lista })} {...(categoria && { categoria })} />
         </>
@@ -136,7 +136,7 @@ export function TipReader({ tip }: { tip: Tip }) {
       <DrawerContent className="play-sheet tip-sheet">
         <div className="sheet-scroll">
           <button className="close-button" aria-label="Cerrar tip" onClick={close}>
-            <X size={20} />
+            <X size={24} />
           </button>
           <p className="eyebrow">{categoryLabel(tip)}</p>
           <DrawerTitle className="sheet-title">{tip.title}</DrawerTitle>
@@ -166,7 +166,7 @@ export function TipReader({ tip }: { tip: Tip }) {
         </div>
         <div className="sheet-action">
           <button className="primary-button" onClick={close}>
-            ENTENDIDO <ArrowRight size={18} />
+            ENTENDIDO <ArrowRight size={21} />
           </button>
         </div>
       </DrawerContent>

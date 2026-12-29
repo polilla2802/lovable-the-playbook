@@ -29,12 +29,12 @@ export function PlayRow({ play, caption }: { play: Play; caption?: ReactNode }) 
         <div className="row-details">
           <span className="type-label">{play.type}</span>
           <span className="place-label">
-            <MapPin size={12} /> <span>{placesLabel(play.places)}</span>
+            <MapPin size={17} /> <span>{placesLabel(play.places)}</span>
           </span>
           <StatStrip stats={score.getStats(play.id)} />
         </div>
       </div>
-      <ChevronRight size={19} />
+      <ChevronRight size={22} />
     </Link>
   );
 }
@@ -56,7 +56,7 @@ function UserPlayRow({ play }: { play: UserPlay }) {
 export function NewPlayLink() {
   return (
     <Link to="/jugadas/nueva" className="primary-button">
-      <Plus size={19} /> ESCRIBIR UNA JUGADA
+      <Plus size={22} /> ESCRIBIR UNA JUGADA
     </Link>
   );
 }
@@ -141,7 +141,7 @@ function UnavailablePlay({ id }: { id: string }) {
   const { change } = useSavedState(id);
   return (
     <div className="history-row">
-      <Lock size={18} />
+      <Lock size={21} />
       <span>
         <b>Ya no está disponible</b>
         <small>Su autor la borró o la hizo privada.</small>

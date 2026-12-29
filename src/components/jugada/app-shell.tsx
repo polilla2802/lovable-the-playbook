@@ -26,7 +26,7 @@ export function BottomNav() {
           }
           aria-current={path === to ? "page" : undefined}
         >
-          <Icon size={21} strokeWidth={1.5} />
+          <Icon size={24} strokeWidth={1.5} />
           <span>{label}</span>
         </Link>
       ))}
@@ -38,7 +38,7 @@ function AccountLink() {
   if (session.status === "off")
     return (
       <span>
-        EDICIÓN DE BOLSILLO <ArrowUpRight size={12} />
+        EDICIÓN DE BOLSILLO <ArrowUpRight size={15} />
       </span>
     );
   const label =
@@ -48,7 +48,7 @@ function AccountLink() {
   return (
     <Link to="/cuenta" className="account-link" aria-label={`Tu cuenta: ${label}`}>
       <span>{label}</span>
-      <UserRound size={17} strokeWidth={1.5} />
+      <UserRound size={20} strokeWidth={1.5} />
     </Link>
   );
 }

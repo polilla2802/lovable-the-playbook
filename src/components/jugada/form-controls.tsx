@@ -112,12 +112,12 @@ export function ImageField({
         <div className="image-preview">
           <img src={preview} alt="Vista previa" />
           <button type="button" aria-label="Quitar imagen" onClick={() => onChange(null)}>
-            <X size={20} />
+            <X size={23} />
           </button>
         </div>
       ) : (
         <label className="image-picker" htmlFor={id}>
-          <ImagePlus size={20} strokeWidth={1.5} /> Elegir imagen
+          <ImagePlus size={23} strokeWidth={1.5} /> Elegir imagen
         </label>
       )}
       <p id={`${id}-nota`} className="field-hint">

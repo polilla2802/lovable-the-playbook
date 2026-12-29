@@ -21,7 +21,7 @@ export function ChapterReader({ chapter }: { chapter: Chapter }) {
             aria-label="Cerrar capítulo"
             onClick={() => void close()}
           >
-            <X size={20} />
+            <X size={24} />
           </button>
           <p className="eyebrow">CAPÍTULO {chapter.id} · EL MANUAL</p>
           <DrawerTitle className="sheet-title">{chapter.title}</DrawerTitle>
@@ -48,7 +48,7 @@ export function ChapterReader({ chapter }: { chapter: Chapter }) {
         </div>
         <div className="sheet-action">
           <button className="primary-button" onClick={() => void close()}>
-            ENTENDIDO <ArrowRight size={18} />
+            ENTENDIDO <ArrowRight size={21} />
           </button>
         </div>
       </DrawerContent>

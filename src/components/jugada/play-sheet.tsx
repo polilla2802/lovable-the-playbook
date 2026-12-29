@@ -42,9 +42,9 @@ export function ResultPicker({ onChoose }: { onChoose: (outcome: Outcome) => voi
           key={outcome}
           onClick={() => onChoose(outcome as Outcome)}
         >
-          <Icon size={19} />
+          <Icon size={22} />
           {text}
-          <ArrowRight size={17} />
+          <ArrowRight size={20} />
         </button>
       ))}
     </div>
@@ -69,7 +69,7 @@ function SaveButton({ playId }: { playId: string }) {
           })
         }
       >
-        <Icon size={18} /> {saved ? "Guardada" : "Guardar"}
+        <Icon size={21} /> {saved ? "Guardada" : "Guardar"}
       </button>
     </div>
   );
@@ -132,7 +132,7 @@ export function PlaySheet({ play }: { play: Play | UserPlay }) {
       <DrawerContent className="play-sheet">
         <div className="sheet-scroll">
           <button className="close-button" aria-label="Cerrar jugada" onClick={close}>
-            <X size={20} />
+            <X size={24} />
           </button>
           {entry ? (
             <ResultPicker onChoose={choose} />
@@ -149,7 +149,7 @@ export function PlaySheet({ play }: { play: Play | UserPlay }) {
               </div>
               <DrawerTitle className="sheet-title">{play.name}</DrawerTitle>
               <DrawerDescription className="place">
-                <MapPin size={15} />
+                <MapPin size={18} />
                 {placesLabel(play.places)}
               </DrawerDescription>
               {userPlay && <Byline content={userPlay} />}
@@ -167,7 +167,7 @@ export function PlaySheet({ play }: { play: Play | UserPlay }) {
                     }
                   }}
                 >
-                  {copied ? <Check size={16} /> : <Copy size={16} />}{" "}
+                  {copied ? <Check size={19} /> : <Copy size={19} />}{" "}
                   {copied ? "Copiado" : "Copiar"}
                 </button>
               </div>
@@ -219,7 +219,7 @@ export function PlaySheet({ play }: { play: Play | UserPlay }) {
         ) : (
           <div className="sheet-action">
             <button className="primary-button" onClick={register}>
-              <Check size={19} /> LA USÉ <ArrowRight size={19} />
+              <Check size={22} /> LA USÉ <ArrowRight size={22} />
             </button>
           </div>
         )}

@@ -67,10 +67,10 @@ export function HomeScreen() {
         </div>
         <div className="home-actions">
           <button className="primary-button" disabled={flying} onClick={change}>
-            <Shuffle size={19} /> DAME OTRA JUGADA <ArrowRight size={20} />
+            <Shuffle size={22} /> DAME OTRA JUGADA <ArrowRight size={22} />
           </button>
           <Link to="/jugadas/$id" params={{ id: play.id }} className="text-link">
-            Ver la jugada completa <ArrowRight size={16} />
+            Ver la jugada completa <ArrowRight size={19} />
           </Link>
         </div>
         <div className="session-strip">
@@ -79,7 +79,7 @@ export function HomeScreen() {
         </div>
       </div>
       <p className="home-footnote">
-        <Feather size={14} /> No hay una frase perfecta. Hay un primer intento.
+        <Feather size={18} /> No hay una frase perfecta. Hay un primer intento.
       </p>
     </main>
   );
@@ -136,7 +136,7 @@ function PlaceFilter({
 }) {
   return (
     <div className={`place-filter ${place ? "selected" : ""}`}>
-      <MapPin size={18} />
+      <MapPin size={21} />
       <select
         aria-label="Filtrar por lugar"
         value={place ?? ""}
@@ -149,7 +149,7 @@ function PlaceFilter({
           </option>
         ))}
       </select>
-      <ChevronDown size={18} />
+      <ChevronDown size={21} />
     </div>
   );
 }
@@ -308,7 +308,7 @@ export function ManualScreen() {
       />
       <ManualTabs current="/manual" />
       <div className="manual-preface">
-        <Feather size={22} />
+        <Feather size={25} />
         <p>
           No se trata de conquistar a nadie.
           <br />
@@ -329,7 +329,7 @@ export function ManualScreen() {
               <h2>{c.title}</h2>
               <p>{c.content.split(". ")[0]}.</p>
             </div>
-            <ChevronRight size={18} />
+            <ChevronRight size={21} />
           </Link>
         ))}
       </div>
@@ -354,7 +354,7 @@ function PendingResult({ entry, onClose }: { entry: Entry; onClose: () => void }
       <DrawerContent className="play-sheet">
         <div className="sheet-scroll">
           <button className="close-button" aria-label="Cerrar resultado" onClick={onClose}>
-            <X size={20} />
+            <X size={24} />
           </button>
           <DrawerTitle className="sr-only">Resolver {entry.playName}</DrawerTitle>
           <DrawerDescription>{entry.playName}</DrawerDescription>
@@ -392,7 +392,7 @@ function ScoreboardNote() {
       </p>
       {session.status === "signedOut" && (
         <SignInLink className="text-link">
-          Entra a tu cuenta para guardarlo <ArrowRight size={16} />
+          Entra a tu cuenta para guardarlo <ArrowRight size={19} />
         </SignInLink>
       )}
     </>
@@ -486,12 +486,12 @@ export function ScoreboardScreen() {
           { play: beaten, label: "LA MÁS BATEADA", Icon: X },
         ].map(({ play, label, Icon }) => (
           <div className="ranking" key={label}>
-            <Icon size={20} />
+            <Icon size={24} />
             <span className="eyebrow">{label}</span>
             {play ? (
               <Link to="/jugadas/$id" params={{ id: play.id }}>
                 {play.name}
-                <ArrowRight size={15} />
+                <ArrowRight size={18} />
               </Link>
             ) : (
               <p>Faltan más intentos.</p>
@@ -513,12 +513,12 @@ export function ScoreboardScreen() {
         .filter((e) => e.outcome === "pending")
         .map((e) => (
           <button key={e.id} className="history-row pending-row" onClick={() => setPending(e)}>
-            <Clock size={18} />
+            <Clock size={21} />
             <span>
               <b>{e.playName}</b>
               <small>{formatWhen(e.usedAt)} · ¿Cómo terminó la historia?</small>
             </span>
-            <ChevronRight size={18} />
+            <ChevronRight size={21} />
           </button>
         ))}
       {!score.totals.pending && (
@@ -530,11 +530,11 @@ export function ScoreboardScreen() {
       {(showAll ? history : history.slice(0, RECENT)).map((e) => (
         <div className="history-row" key={e.id}>
           {e.outcome === "failure" ? (
-            <X size={18} className="failure" />
+            <X size={21} className="failure" />
           ) : e.outcome === "pending" ? (
-            <Clock size={18} />
+            <Clock size={21} />
           ) : (
-            <Check size={18} className="success" />
+            <Check size={21} className="success" />
           )}
           <span>
             <b>{e.playName}</b>

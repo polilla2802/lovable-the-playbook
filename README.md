@@ -2,6 +2,10 @@
 
 Manual de bolsillo para romper el hielo con humor y respeto. Funciona por completo en tu computadora: no usa servidor externo, cuentas ni base de datos, y las tipografías vienen incluidas.
 
+## Documentación
+
+En [`docs/`](docs/README.md) está todo lo demás: cómo funciona la app, sistema visual, stack, revisión inicial y el prompt original.
+
 ## Requisitos
 
 - [Node.js](https://nodejs.org) 22 o superior (incluye npm)

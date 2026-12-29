@@ -1,0 +1,206 @@
+# LA JUGADA: maquetación base (web app, mobile-first)
+
+Crea la maquetación y el "feel" de una web app en español de México llamada **La Jugada**: un manual de bolsillo con piropos y situaciones chistosas para romper el hielo con una chica desconocida y pedirle su número o Instagram. Tono: seguro, teatral, burlón consigo mismo. El chiste siempre es él, nunca ella.
+
+**Alcance:** solo frontend. Sin backend, login, base de datos ni IA. Datos mock tipados y estado en memoria. Es la base sobre la que voy a construir la app completa, así que prioriza componentes limpios y reutilizables.
+
+**Stack:** React + TypeScript + Tailwind + shadcn/ui.
+
+## 1. Dirección visual
+
+Un cuaderno de estrategia viejo, de piel café gastada con estampado en lámina dorada, art déco, usado mil veces. Dentro hay fichas de papel tipo foto instantánea pegadas con cinta, con las jugadas dibujadas a plumón como en un pizarrón de entrenador.
+
+**Elemento distintivo: el pizarrón táctico.** Cada jugada lleva un mini diagrama SVG visto desde arriba: O = tú, X = ella, triángulos = tus amigos, rectángulos = barra o mesa, y una flecha punteada con tu ruta. Al abrir la ficha, la ruta se dibuja sola en unos 900 ms.
+
+Marca e ilustraciones 100% originales: no uses nombres, logos, fotos, personajes ni frases de ninguna serie o libro.
+
+### Colores (tokens CSS, sin hex sueltos en componentes)
+
+| Token | Hex | Uso |
+|---|---|---|
+| cuero-900 | #231E1D | Fondo principal, texto sobre papel |
+| cuero-800 | #302B29 | Superficies, barra inferior |
+| cuero-700 | #443D38 | Superficie elevada |
+| cuero-500 | #655B52 | Bordes apagados, vetas |
+| oro-luz | #E5E06A | Brillo superior de la lámina |
+| oro | #D7D05F | Títulos, botones primarios, íconos activos |
+| oro-medio | #BBB457 | Texto secundario sobre piel |
+| oro-sombra | #988D54 | Filetes y ornamentos |
+| papel | #F3F2F2 | Fichas, texto principal sobre piel |
+| papel-sombra | #DBDADB | Borde del papel, cinta |
+| gris-foto | #5D5352 | Texto secundario sobre papel |
+| exito | #8FBF7F sobre piel / #2F6B3C sobre papel | Éxitos |
+| fallo | #E07A5F sobre piel / #9B2D20 sobre papel | Fallos |
+
+Reglas: nunca texto dorado sobre papel (no se lee). Botón primario: fondo oro con texto cuero-900. Un solo botón primario por pantalla.
+
+### Tipografía (Google Fonts)
+
+- **Amarante**: logo, títulos de pantalla y nombres de jugadas. Mayúsculas, line-height 0.95.
+- **Bebas Neue**: botones, etiquetas, tabs y números del marcador. Letter-spacing 0.06em.
+- **Cinzel 600**: detalles pequeños tipo "Nivel III" o "Capítulo 2". Mínimo 12px.
+- **Kaushan Script**: solo notas manuscritas sobre papel.
+- **Crimson Pro**: texto corrido y piropos. Mínimo 17px; el piropo va a 24-28px.
+
+Título en lámina: gradiente vertical de oro-luz a oro-medio con background-clip: text y relieve con filter: drop-shadow (no text-shadow).
+
+### Texturas y detalles
+
+- Piel: mosaico SVG pequeño con ruido (feTurbulence) como background-image, más una viñeta suave. Sin fotos y sin filtros en vivo a pantalla completa, para no trabar el scroll.
+- Marco: filete dorado de 1px con remates déco originales en las esquinas, solo en Inicio y encabezados de capítulo.
+- Fichas: papel, rotación de -1.5° a 1.5° fija por ficha, cinta translúcida arriba, sombra corta. Radio máximo de 4px.
+- Evita: glassmorphism, gradientes morados, neones, emojis como íconos, tarjetas muy redondeadas y sombras difusas grandes.
+
+## 2. Mobile
+
+- Diseña a 390px; verifica 360 y 430. En escritorio, columna centrada de máximo 480px con la piel llenando el resto.
+- Usa 100dvh y env(safe-area-inset-*). Áreas táctiles mínimas de 48px. Acciones principales en la zona del pulgar.
+- Barra inferior fija con 4 tabs, ícono y texto: **Inicio, Jugadas, Manual, Marcador**.
+- Los detalles se abren como bottom sheet que se cierra al deslizar, con botón o con "atrás".
+
+## 3. Pantallas
+
+### Inicio
+- Logo "LA JUGADA" en lámina y debajo: "Péinate. Respira. Salúdala."
+- Ficha central con una jugada al azar: diagrama, nombre, nivel, tipo y piropo.
+- Botón primario: **"Dame otra jugada"**. La ficha actual sale volando y cae la siguiente; no repitas la inmediata anterior.
+- Acción secundaria: "Ver la jugada completa".
+- Tira inferior: usos, éxitos y fallos totales.
+
+### Jugadas
+- Selector de nivel con scroll horizontal: Todas, I, II, III, IV. Filtro secundario: Todo, Piropos, Situaciones.
+- Lista agrupada por nivel. Cada fila: nombre, primera línea del piropo, tipo y tres contadores compactos.
+- Niveles:
+  - **I · Calentamiento**: "Riesgo bajo. Lo peor que pasa es un silencio."
+  - **II · Con Estilo**: "Ya se requiere camisa planchada."
+  - **III · Sin Red**: "Aquí se pierde la dignidad o se gana una cita."
+  - **IV · Leyenda Urbana**: "Lo van a contar en tu boda o en tu funeral."
+- Estado vacío del filtro: "Aquí no hay jugadas todavía. Prueba otro nivel."
+
+### Detalle de jugada (bottom sheet)
+Orden: diagrama, nombre y nivel, dónde usarla, piropo en grande con botón "Copiar", pasos (solo en situaciones), **El cierre** (cómo pedir número o Instagram), **La retirada** (qué decir si no le interesa) y el marcador de esa jugada.
+
+Botón fijo abajo: **"La usé"**. Suma 1 a usos y abre "¿Cómo te fue?" con:
+- "Me dio su número" (éxito)
+- "Me dio su Instagram" (éxito)
+- "Me batearon" (fallo)
+- "Todavía no sé" (pendiente)
+
+Si cierra sin contestar, queda pendiente y se puede resolver después desde el Marcador. Siempre se cumple: usos = éxitos + fallos + pendientes. Tras registrar, muestra un toast con "Deshacer".
+
+### Manual
+Seis capítulos tipo índice de libro; al tocarlos se abre la lectura.
+
+1. **Antes de acercarte**: Báñate, perfúmate poco y guarda el celular. Fíjate si está para platicar: sin audífonos, sin prisa y sin estar trabajando. Llega de frente, donde te vea venir.
+2. **Los primeros diez segundos**: Sonríe antes de hablar. Di la frase completa, sin disculparte a la mitad. Preséntate con tu nombre; el piropo solo abre la puerta.
+3. **Que no se muera la plática**: Pregunta sobre lo que acaba de decir, no lo siguiente de tu lista. Cuenta algo tuyo para que no parezca entrevista. Si se ríe, no repitas el chiste.
+4. **Cómo leer las señales**: semáforo visual. Verde: te pregunta de vuelta, se gira hacia ti, agrega algo al chiste. Amarillo: es amable pero breve; baja la intensidad. Rojo: contesta con una palabra, ve el celular o busca a sus amigas con la mirada; toca retirarse.
+5. **Pedir el número**: Pídelo en el mejor momento, no cuando la plática ya se apagó. Dale a escoger entre número e Instagram. Se pide una sola vez.
+6. **La retirada elegante**: "Un gusto, que tengas buena noche", sonrisa y te vas caminando normal. Un no se acepta a la primera. Anótalo en el marcador: hasta los fallos suman experiencia.
+
+### Marcador
+- Tablero deportivo antiguo: usos, éxitos, fallos y porcentaje de efectividad, con dígitos que giran al cambiar.
+- Desglose por nivel con barras de éxito y fallo, siempre con número además del color.
+- "Jugada estrella" y "La más bateada" (mínimo 3 usos para calificar).
+- Pendientes por resolver e historial de la sesión.
+- Efectividad = éxitos / (éxitos + fallos). Sin resultados, muestra "Sin estrenar", nunca 0% ni NaN.
+
+## 4. Contenido mock (usa estos textos tal cual)
+
+Formato: nombre | tipo | lugar | usos/éxitos/fallos
+
+**NIVEL I**
+
+1. **La Encuesta** | piropo | donde sea | 12/7/5
+   - "Encuesta rápida: ¿me vi muy seguro al acercarme o se notó que lo ensayé en el baño?"
+   - Cierre: "Te mando los resultados por Instagram. ¿Cuál es el tuyo?"
+   - Retirada: "Gracias por participar. Tu opinión es muy importante para nosotros."
+2. **El Honesto** | piropo | donde sea | 9/6/3
+   - "Traía una frase buenísima y se me olvidó en cuanto volteaste. Me llamo [tu nombre]."
+   - Cierre: "Pásame tu número y te la mando cuando me acuerde."
+   - Retirada: "Tranquila, tampoco era tan buena. Que tengas linda noche."
+3. **La Segunda Opinión** | situación | bar o café | 7/3/4
+   - "Necesito una segunda opinión: ¿pido lo de siempre o arruino mi noche con algo nuevo?"
+   - Pasos: Acércate a la barra con la carta en la mano. Señala dos opciones, una sensata y una absurda. Pide lo que ella diga, sin chistar.
+   - Cierre: "Si sale mal, necesito a quién reclamarle. ¿Me das tu Instagram?"
+   - Retirada: "Me voy con lo de siempre. Gracias por la asesoría."
+
+**NIVEL II**
+
+4. **La Reseña** | piropo | bar o restaurante | 8/3/5
+   - "Le iba a poner tres estrellas a este lugar, pero llegaste tú y ahora tengo que editar la reseña."
+   - Cierre: "¿Te doy crédito? Nada más me falta tu Instagram."
+   - Retirada: "La dejo en cuatro estrellas. El servicio fue honesto."
+5. **La Jueza** | situación | fiesta o bar | 5/3/2
+   - "Perdón, necesitamos una jueza imparcial: ¿los tacos de canasta cuentan como comida formal?"
+   - Pasos: Llega con un amigo y el debate ya empezado. Cada quien defiende su postura en diez segundos. Acepten el veredicto como si fuera la Suprema Corte.
+   - Cierre: "Va a haber apelación. ¿A qué número te notifico?"
+   - Retirada: "Se levanta la sesión. Gracias, su señoría."
+6. **El Pronóstico** | piropo | donde sea | 6/2/4
+   - "El pronóstico decía noche tranquila y sin sorpresas. Voy a poner una queja."
+   - Cierre: "Necesito una testigo. ¿Me das tu número?"
+   - Retirada: "Se despejó. Que tengas buena noche."
+
+**NIVEL III**
+
+7. **La Vacante** | situación | bar o terraza | 3/1/2
+   - "Buenas noches, vengo por la vacante de la persona que te hace reír hoy. Traje currículum."
+   - Pasos: Ten en el celular una nota con tres logros ridículos ("Campeón de estacionarse en reversa, 2019"). Enséñasela con toda formalidad. Espera derechito mientras la lee.
+   - Cierre: "¿A qué número mando mis referencias?"
+   - Retirada: "Entiendo, buscan otro perfil. Gracias por su tiempo."
+8. **El Enviado Especial** | situación | fiesta o bar | 4/2/2
+   - "Mis amigos me mandaron de representante. Soy el más valiente o el más prescindible, todavía no sabemos."
+   - Pasos: Tus amigos se quedan en su mesa. Llegas solo y los señalas. Ellos saludan una vez, con dignidad.
+   - Cierre: "Tengo que probar que sobreviví. ¿Tu Instagram cuenta como evidencia?"
+   - Retirada: "Regreso a informar. Fue una misión breve pero honorable."
+9. **La Regadera** | piropo | donde sea | 5/1/4
+   - "Tenía dos opciones: hablarte y hacer el ridículo, o no hablarte y pensarlo en la regadera tres años."
+   - Cierre: "Ya cumplí con el ridículo. ¿Me das tu número y vemos qué sigue?"
+   - Retirada: "Perfecto, me ahorré tres años. Buena noche."
+
+**NIVEL IV**
+
+10. **La Rueda de Prensa** | situación | fiesta | 1/0/1
+    - "Gracias por venir. Haré una sola declaración: me pareciste guapísima y no tengo plan después de esta frase."
+    - Pasos: Usa tu vaso como micrófono. Un amigo, detrás de ti, hace de reportero. Da la declaración y cédele a ella la primera pregunta.
+    - Cierre: "Las demás preguntas, por mensaje directo. ¿Cuál es tu Instagram?"
+    - Retirada: "No habrá más declaraciones. Gracias a los medios."
+11. **El Mapa del Tesoro** | situación | bar | 2/1/1
+    - "Según el mapa, el tesoro está aquí. Según mis amigos, estoy perdido."
+    - Pasos: Dibuja el bar en una servilleta: tu mesa, la barra y la suya. Marca los obstáculos ("mesero veloz", "amigo que no se calla"). Preséntaselo como explorador agotado.
+    - Cierre: "Falta la X. ¿Me la firmas con tu número?"
+    - Retirada: "Lo traía de cabeza. Sigo buscando, buena noche."
+12. **El Contrato** | situación | lugar con música | 0/0/0
+    - "Traigo un contrato de una sola cláusula: bailamos una canción y, si sale terrible, esto nunca pasó."
+    - Pasos: Preséntalo con voz de notario. Ofrece la mano y espera su respuesta. Si acepta, baila lo mejor que puedas; si no sabes, con convicción.
+    - Cierre: "Falta el dato de contacto de la segunda parte. Número o Instagram, lo que prefiera la licenciada."
+    - Retirada: "Contrato anulado, sin penalización. Que sigas disfrutando."
+
+Los totales se calculan desde los datos, no se escriben a mano. Con este mock deben dar **62 usos, 29 éxitos, 33 fallos y 47% de efectividad**.
+
+## 5. Movimiento y sensación
+
+- Ficha nueva: cae con rebote leve y se asienta en su rotación (350 ms).
+- Al registrar: sello de tinta "ANOTADA" o "BATEADO" sobre la ficha.
+- Vibración corta con navigator.vibrate si existe. Sin sonido.
+- Con prefers-reduced-motion, solo cambios de opacidad.
+
+## 6. Estructura del código
+
+- `data/plays.ts` y `data/tips.ts`: contenido tipado, separado de la interfaz.
+- `types.ts`: Play { id, name, level 1-4, type, place, line, steps?, closing, exit, stats, board }.
+- `board`: { nodes: [{ kind: "you" | "her" | "friend" | "furniture", x, y, w?, h?, label? }], path: string } en un viewBox de 100x60.
+- `useScoreboard()`: único punto que lee y modifica contadores (registerUse, resolve, undo). Hoy en memoria; después lo cambio por Supabase sin tocar la UI.
+- Componentes: AppShell, BottomNav, FoilTitle, LeatherSurface, PlayCard, TacticBoard, PlaySheet, ResultPicker, ScoreTile, LevelTabs, ChapterReader.
+- Rutas: `/`, `/jugadas`, `/jugadas/:id` (abre el sheet y se puede compartir), `/manual`, `/manual/:capitulo`, `/marcador`.
+
+## 7. SEO y accesibilidad
+
+- Title: "La Jugada | Piropos y frases para romper el hielo". Meta description, Open Graph, theme-color #231E1D, lang="es-MX" y JSON-LD WebApplication.
+- Contraste AA, foco visible dorado, aria-label en íconos y descripción de texto en cada diagrama.
+
+## 8. Listo cuando
+
+- Las 4 tabs, los 12 detalles y los 6 capítulos abren con contenido real, sin lorem ipsum.
+- "La usé", resultado y "Deshacer" actualizan ficha, lista, Inicio y Marcador al mismo tiempo.
+- No hay scroll horizontal de página a 360px y la barra inferior nunca tapa contenido.

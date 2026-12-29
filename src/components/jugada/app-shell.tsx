@@ -2,6 +2,7 @@ import { Link, useRouterState } from "@tanstack/react-router";
 import { House, BookOpen, Trophy, Layers, ArrowUpRight, UserRound } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 import { useSession } from "@/hooks/use-session";
+import { plays } from "@/data/plays";
 import { LeatherSurface } from "./visuals";
 export function BottomNav() {
   const path = useRouterState({ select: (s) => s.location.pathname });
@@ -90,7 +91,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         </i>
         <div className="margin-line" />
         <small>
-          12 JUGADAS · 4 NIVELES
+          {plays.length} JUGADAS · 4 NIVELES
           <br />
           CERO GARANTÍAS
         </small>

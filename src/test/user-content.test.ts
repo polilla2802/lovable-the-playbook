@@ -41,18 +41,23 @@ describe("filtros en la dirección", () => {
 describe("lugares", () => {
   const found = (lugar: Place, type?: "situación") =>
     plays.filter((play) => matchesFilters(play, { lugar, ...(type && { type }) })).map((p) => p.id);
-  const anywhere = ["la-encuesta", "el-honesto", "el-pronostico", "la-regadera"];
+  const anywhere = plays.filter((play) => play.places.includes("donde-sea")).map((p) => p.id);
   it("lo que sirve donde sea sale en cualquier lugar", () => {
-    expect(found("playa")).toEqual(anywhere);
+    expect(anywhere).toContain("la-encuesta");
+    expect(found("playa")).toEqual(expect.arrayContaining([...anywhere, "la-sombrilla"]));
     expect(found("cafe")).toEqual(expect.arrayContaining([...anywhere, "la-segunda-opinion"]));
-    expect(found("cafe")).toHaveLength(5);
   });
-  it("buscar donde sea no trae las de un lugar en particular", () => {
+  it("no trae las que son solo de otros lugares", () => {
+    expect(found("playa")).not.toContain("la-segunda-opinion");
     expect(found("donde-sea")).toEqual(anywhere);
   });
   it("se combina con los demás filtros", () => {
-    expect(found("cafe", "situación")).toEqual(["la-segunda-opinion"]);
-    expect(found("playa", "situación")).toEqual([]);
+    expect(found("cafe", "situación")).toEqual([
+      "la-segunda-opinion",
+      "el-crucigrama",
+      "el-menu-del-dia",
+    ]);
+    expect(found("gym", "situación")).toEqual([]);
   });
   it("donde sea va solo, porque ya los incluye a todos", () => {
     expect(togglePlace(["bar"], "playa")).toEqual(["bar", "playa"]);

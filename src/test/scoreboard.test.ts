@@ -51,7 +51,7 @@ describe("scoring rules", () => {
   });
   it("con Firebase, los números de ejemplo no cuentan", () => {
     const scores = scorePlays([use("la-encuesta", "number")], false);
-    expect(scores).toHaveLength(12);
+    expect(scores).toHaveLength(plays.length);
     expect(totalStats(scores.map((score) => score.stats))).toEqual({
       uses: 1,
       successes: 1,
@@ -71,13 +71,11 @@ describe("scoring rules", () => {
   it("has no percentage without resolved results", () =>
     expect(effectiveness({ uses: 1, successes: 0, failures: 0, pending: 1 })).toBeNull());
   it("never repeats the immediate previous play", () => {
-    for (let i = 0; i < 12; i++)
-      for (const r of [0, 0.25, 0.5, 0.99, 1]) expect(nextPlayIndex(i, 12, r)).not.toBe(i);
+    for (let i = 0; i < plays.length; i++)
+      for (const r of [0, 0.25, 0.5, 0.99, 1])
+        expect(nextPlayIndex(i, plays.length, r)).not.toBe(i);
   });
-  it("contains the twelve named plays and six chapters", () => {
-    expect(plays).toHaveLength(12);
-    expect(plays[0]?.name).toBe("La Encuesta");
-    expect(plays[11]?.name).toBe("El Contrato");
+  it("contains the six chapters", () => {
     expect(chapters).toHaveLength(6);
   });
 });

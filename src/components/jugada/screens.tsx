@@ -168,7 +168,7 @@ const playLists: {
     lista: undefined,
     tab: "El manual",
     label: "ELIGE TU ESTRATEGIA",
-    subtitle: "Doce formas de dejar de pensarlo tanto.",
+    subtitle: `${plays.length} formas de dejar de pensarlo tanto.`,
   },
   {
     lista: "comunidad",

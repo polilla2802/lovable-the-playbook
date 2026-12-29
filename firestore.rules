@@ -189,15 +189,23 @@ service cloud.firestore {
       }
     }
 
-    // Las 12 jugadas del manual viven en el código (src/data/plays.ts). Aquí solo está su
+    // Las jugadas del manual viven en el código (src/data/plays.ts). Aquí solo está su
     // calificación, que se crea con el primer voto.
     match /officialPlays/{playId} {
       function isOfficial() {
         return playId in [
-          'la-encuesta', 'el-honesto', 'la-segunda-opinion',
-          'la-resena', 'la-jueza', 'el-pronostico',
-          'la-vacante', 'el-enviado-especial', 'la-regadera',
-          'la-rueda-de-prensa', 'el-mapa-del-tesoro', 'el-contrato'
+          'la-encuesta', 'el-honesto', 'la-segunda-opinion', 'el-vaso', 'la-fila',
+          'el-visto-bueno', 'el-turista-local', 'el-perchero', 'la-otra-letra', 'el-carrito',
+          'la-sombrilla', 'el-intercambio',
+          'la-resena', 'la-jueza', 'el-pronostico', 'el-semaforo', 'las-libras',
+          'el-suplente', 'el-trailer', 'el-crucigrama', 'la-mesa-nueve', 'la-unica-vuelta',
+          'el-tiro-al-blanco', 'el-catador',
+          'la-vacante', 'el-enviado-especial', 'la-regadera', 'la-lista-del-super',
+          'el-organillero', 'el-castillo', 'la-pinata', 'la-visita-guiada', 'el-telonero',
+          'el-ramo', 'el-menu-del-dia', 'el-partido',
+          'la-rueda-de-prensa', 'el-mapa-del-tesoro', 'el-contrato', 'el-documental',
+          'el-traductor', 'la-subasta', 'la-rifa', 'el-tramite', 'el-infomercial',
+          'la-botella-al-mar', 'la-dedicatoria', 'el-premio'
         ];
       }
       function countsMyVote() {

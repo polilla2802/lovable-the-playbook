@@ -34,4 +34,4 @@ use the editor.
 - Keep typed content in src/data and reusable presentation in src/components/jugada; this separates the pocket manual's content from its interface.
 - All play counters are derived through useScoreboard and its pure scoring helpers, from a root context: Firestore when signed in, memory otherwise; counters are never stored.
 - Firebase is the backend (accounts, user plays, ratings, tips, images); see docs/firebase.md. Only src/lib/firebase imports the SDK, in `*.client.ts` files loaded on demand through `createClientOnlyFn`, so it never reaches the server.
-- Access is enforced by firestore.rules and storage.rules, not by the interface. The rules repeat the limits, places and tip categories in src/data and the ids of the 12 manual plays: change both sides together (a test compares them) and publish the rules.
+- Access is enforced by firestore.rules and storage.rules, not by the interface. The rules repeat the limits, places and tip categories in src/data and the ids of the manual plays: change both sides together (a test compares them) and publish the rules.

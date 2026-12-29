@@ -4,12 +4,13 @@ Manual de bolsillo con piropos y situaciones para romper el hielo con una chica 
 
 La inspiración es _The Playbook_, el libro de Barney Stinson en _How I Met Your Mother_. El tono es seguro, teatral y burlón consigo mismo: el chiste siempre es él, nunca ella, y un "no" se acepta a la primera.
 
-Lovable generó la primera versión a partir de un prompt. Esta documentación describe lo que entregó (commit `11da9eb`, 28 de diciembre de 2026). Es solo la interfaz: no hay cuentas, base de datos ni IA, y el marcador se borra al recargar.
+Lovable generó la primera versión a partir de un prompt (commit `11da9eb`, 28 de diciembre de 2026): solo la interfaz, con un marcador que se borraba al recargar. Después se agregaron cuentas, jugadas de usuarios, calificaciones y tips, con Firebase como backend. Mientras no se conecte a un proyecto de Firebase, la app funciona como aquella primera versión.
 
 | Documento                                      | Qué responde                                                     |
 | ---------------------------------------------- | ---------------------------------------------------------------- |
 | Este archivo                                   | Qué hace la app, qué contenido trae y cómo está armado el código |
 | [Sistema visual](sistema-visual.md)            | Paleta, fuentes, texturas, animaciones y componentes             |
+| [Firebase](firebase.md)                        | Cómo conectar dev y prod, qué se guarda y quién puede verlo      |
 | [Stack y librerías](stack.md)                  | Tecnología, dependencias, comandos, build y despliegue           |
 | [Revisión inicial](revision-inicial.md)        | Qué cumplió Lovable, qué falla y qué falta decidir               |
 | [Prompt original](prompt-original-lovable.txt) | Lo que se le pidió a Lovable, tal cual                           |
@@ -24,30 +25,58 @@ Lovable generó la primera versión a partir de un prompt. Esta documentación d
 | ----------------------------------------------- | ------------------------------- | ----------------------------------- |
 | ![Registrar resultado](capturas/resultado.webp) | ![Manual](capturas/manual.webp) | ![Marcador](capturas/marcador.webp) |
 
-| Pantalla | Ruta                | Qué hace                                                                                                                                    |
-| -------- | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| Inicio   | `/`                 | Muestra una jugada al azar. "Dame otra jugada" la cambia sin repetir la anterior. Abajo van los totales.                                    |
-| Jugadas  | `/jugadas`          | Las 12 jugadas agrupadas por nivel, con filtros por nivel y por tipo.                                                                       |
-| Detalle  | `/jugadas/:id`      | Panel inferior sobre la lista: diagrama, lugar, piropo con botón de copiar, plan (solo en situaciones), cierre, retirada y marcador propio. |
-| Manual   | `/manual`           | Índice de seis capítulos con consejos.                                                                                                      |
-| Capítulo | `/manual/:capitulo` | Lectura del capítulo en un panel igual al del detalle.                                                                                      |
-| Marcador | `/marcador`         | Totales, efectividad, desglose por nivel, jugada estrella, la más bateada, pendientes e historial de la sesión.                             |
+Con Firebase conectado se suman estas (contenido de ejemplo):
+
+![Tu cuenta, Comunidad, ficha de otro usuario, Nueva jugada y Tips](capturas/cuentas.webp)
+
+| Pantalla            | Ruta                                    | Qué hace                                                                                                                                     |
+| ------------------- | --------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| Inicio              | `/`                                     | Muestra una jugada al azar. "Dame otra jugada" la cambia sin repetir la anterior. Abajo van los totales.                                     |
+| Jugadas             | `/jugadas`                              | Las 12 jugadas agrupadas por nivel. Con Firebase, también Comunidad, Mías y Guardadas (`?lista=`). Todas se filtran por lugar, nivel y tipo. |
+| Detalle             | `/jugadas/:id`                          | Panel inferior sobre la lista: diagrama, lugar, piropo con botón de copiar, plan (solo en situaciones), cierre, retirada y marcador propio.  |
+| Manual              | `/manual`                               | Índice de seis capítulos con consejos.                                                                                                       |
+| Capítulo            | `/manual/:capitulo`                     | Lectura del capítulo en un panel igual al del detalle.                                                                                       |
+| Escribir una jugada | `/jugadas/nueva`, `/jugadas/:id/editar` | Piropo o situación, con nivel, uno o varios lugares, imagen y si es solo para ti o para todos.                                               |
+| Tips                | `/tips`, `/tips/:id`                    | Consejos de los usuarios por categoría: seducción, citas, sexo y otros. Se escriben en `/tips/nuevo`.                                        |
+| Tu cuenta           | `/cuenta`                               | Entrar o registrarse con correo o Google, recuperar la contraseña, cambiar el apodo y salir.                                                 |
+| Marcador            | `/marcador`                             | Totales, efectividad, desglose por nivel, jugada estrella, la más bateada, pendientes e historial.                                           |
 
 El detalle y los capítulos son rutas, no ventanas emergentes: por eso se pueden compartir con un enlace y el botón "atrás" los cierra.
+
+## Con cuenta y sin cuenta
+
+|                                        | Sin cuenta                       | Con cuenta                                |
+| -------------------------------------- | -------------------------------- | ----------------------------------------- |
+| Las 12 jugadas y los 6 capítulos       | Sí                               | Sí                                        |
+| Marcador                               | En memoria: se borra al recargar | Guardado, igual en todos sus dispositivos |
+| Leer Comunidad y tips                  | No                               | Sí                                        |
+| Escribir, guardar y calificar de 1 a 5 | No                               | Sí                                        |
+
+- Lo que alguien registra antes de entrar pasa a su cuenta.
+- Lo nuevo es privado hasta que su autor elige "Para todos". Se firma con un apodo, nunca con el correo.
+- También se pueden calificar las 12 jugadas del manual y las propias.
+
+## Lugares
+
+Bar, antro, fiesta, posada del trabajo, restaurante, café, calle, parque, playa, feria, gym, concierto, boda, súper y "donde sea". Una jugada puede tener varios.
+
+- Las de "donde sea" salen en el filtro de cualquier lugar, porque también sirven ahí.
+- El filtro se conserva al cambiar de lista y al abrir una ficha, y va en la dirección: `/jugadas?lugar=playa`.
+- El manual todavía no trae jugadas propias de calle, parque, playa, feria, gym, posada ni súper: ahí salen las cuatro de "donde sea".
 
 ## Cómo funciona el marcador
 
 1. **"La usé"** suma un uso y lo deja pendiente. El celular vibra un instante, si puede.
 2. La app pregunta **"¿Cómo te fue?"**. Conseguir su número o su Instagram cuenta como éxito, "Me batearon" como fallo y "Todavía no sé" lo deja pendiente.
 3. Si cierras sin contestar, el uso queda pendiente y se resuelve después desde el Marcador.
-4. Cada registro muestra un aviso con **"Deshacer"** durante 4 segundos. El historial del Marcador también permite deshacer.
+4. Cada registro muestra un aviso con **"Deshacer"** durante 4 segundos. En el historial del Marcador se puede borrar cualquiera.
 
 Las reglas:
 
 - Usos = éxitos + fallos + pendientes, siempre.
 - Efectividad = éxitos / (éxitos + fallos). Sin resultados se muestra "Sin estrenar".
 - **Jugada estrella** es la de mayor efectividad y **la más bateada** la que tiene más fallos en total. Ambas piden al menos 3 usos.
-- La app arranca con datos de ejemplo: 62 usos, 29 éxitos, 33 fallos y 47% de efectividad. Lo que registras se suma a esos números y se pierde al recargar.
+- Sin Firebase, la app arranca con datos de ejemplo: 62 usos, 29 éxitos, 33 fallos y 47% de efectividad. Con Firebase, todos empiezan en cero.
 
 ## Contenido
 
@@ -64,20 +93,20 @@ Las reglas:
 
 Un **piropo** es una frase suelta; una **situación** agrega un plan de tres pasos. Los números son usos, éxitos y fallos de ejemplo.
 
-| Nivel | Jugada              | Tipo      | Lugar             | U / É / F  |
-| ----- | ------------------- | --------- | ----------------- | ---------- |
-| I     | La Encuesta         | Piropo    | Donde sea         | 12 / 7 / 5 |
-| I     | El Honesto          | Piropo    | Donde sea         | 9 / 6 / 3  |
-| I     | La Segunda Opinión  | Situación | Bar o café        | 7 / 3 / 4  |
-| II    | La Reseña           | Piropo    | Bar o restaurante | 8 / 3 / 5  |
-| II    | La Jueza            | Situación | Fiesta o bar      | 5 / 3 / 2  |
-| II    | El Pronóstico       | Piropo    | Donde sea         | 6 / 2 / 4  |
-| III   | La Vacante          | Situación | Bar o terraza     | 3 / 1 / 2  |
-| III   | El Enviado Especial | Situación | Fiesta o bar      | 4 / 2 / 2  |
-| III   | La Regadera         | Piropo    | Donde sea         | 5 / 1 / 4  |
-| IV    | La Rueda de Prensa  | Situación | Fiesta            | 1 / 0 / 1  |
-| IV    | El Mapa del Tesoro  | Situación | Bar               | 2 / 1 / 1  |
-| IV    | El Contrato         | Situación | Lugar con música  | 0 / 0 / 0  |
+| Nivel | Jugada              | Tipo      | Lugar                           | U / É / F  |
+| ----- | ------------------- | --------- | ------------------------------- | ---------- |
+| I     | La Encuesta         | Piropo    | Donde sea                       | 12 / 7 / 5 |
+| I     | El Honesto          | Piropo    | Donde sea                       | 9 / 6 / 3  |
+| I     | La Segunda Opinión  | Situación | Bar o café                      | 7 / 3 / 4  |
+| II    | La Reseña           | Piropo    | Bar o restaurante               | 8 / 3 / 5  |
+| II    | La Jueza            | Situación | Bar o fiesta                    | 5 / 3 / 2  |
+| II    | El Pronóstico       | Piropo    | Donde sea                       | 6 / 2 / 4  |
+| III   | La Vacante          | Situación | Bar o restaurante               | 3 / 1 / 2  |
+| III   | El Enviado Especial | Situación | Bar o fiesta                    | 4 / 2 / 2  |
+| III   | La Regadera         | Piropo    | Donde sea                       | 5 / 1 / 4  |
+| IV    | La Rueda de Prensa  | Situación | Fiesta                          | 1 / 0 / 1  |
+| IV    | El Mapa del Tesoro  | Situación | Bar                             | 2 / 1 / 1  |
+| IV    | El Contrato         | Situación | Antro, fiesta, concierto o boda | 0 / 0 / 0  |
 
 ### Capítulos del manual
 
@@ -94,36 +123,50 @@ Un **piropo** es una frase suelta; una **situación** agrega un plan de tres pas
 src/
   routes/                    Una ruta por archivo (TanStack Router)
   components/jugada/         Todo lo propio de la app
-    screens.tsx              Las cuatro pantallas y los filtros
+    screens.tsx              Inicio, Jugadas, Manual y Marcador
     play-sheet.tsx           Detalle de jugada y "¿Cómo te fue?"
+    play-lists.tsx           Comunidad, Mías y Guardadas
+    play-form.tsx, tip-form.tsx   Formularios; sus campos están en form-controls.tsx
+    play-rating.tsx          Las estrellas
+    tips-screen.tsx          Lista y lectura de tips
+    account-screen.tsx       Tu cuenta
+    user-content.tsx         Firma, foto, editar y borrar
+    states.tsx               Cargando, error y "entra para…"
     chapter-reader.tsx       Lectura de un capítulo
     visuals.tsx              Ficha, pizarrón táctico, títulos y contadores
     app-shell.tsx            Fondo de piel, encabezado y barra inferior
-  components/ui/             46 componentes de shadcn/ui; la app solo usa drawer y sonner
-  hooks/use-scoreboard.tsx   El marcador: único lugar que lee y modifica contadores
-  data/                      Contenido: plays.ts, tips.ts y metadata.ts (SEO)
-  types.ts                   Play, Entry, Stats, Board y Chapter
+  components/ui/             46 componentes de shadcn/ui; la app usa 5
+  hooks/                     Sesión, marcador, jugadas de usuarios y tips
+  lib/firebase/              Lo único que habla con Firebase
+  lib/                       Cuenta, imágenes, calificaciones y formularios
+  data/                      Contenido: plays.ts, tips.ts, places.ts, límites, filtros y metadata.ts (SEO)
+  types.ts                   Todos los tipos
   styles.css                 Tokens de diseño y estilos de toda la app
-  test/                      Pruebas del marcador y de las rutas
-  server.ts, start.ts, lib/  Plantilla de Lovable: render en servidor y manejo de errores
+  test/                      Pruebas
+  server.ts, start.ts        Plantilla de Lovable: render en servidor y manejo de errores
+firestore.rules, storage.rules   Quién puede leer y escribir qué
 ```
 
 ### El estado
 
-[`use-scoreboard.tsx`](../src/hooks/use-scoreboard.tsx) guarda en memoria una lista de usos de la sesión. Los contadores no se guardan: se calculan cada vez, sumando esa lista a los datos de ejemplo de `plays.ts`. Todas las pantallas leen del mismo hook y por eso cambian al mismo tiempo.
+[`use-scoreboard.tsx`](../src/hooks/use-scoreboard.tsx) mantiene la lista de usos: con sesión está en Firestore y sin ella, en memoria. Los contadores no se guardan, se calculan de esa lista cada vez. Todas las pantallas leen del mismo hook y por eso cambian al mismo tiempo. Las jugadas de usuarios y los tips se piden con React Query.
 
 | `useScoreboard()`             | Qué hace                                                                  |
 | ----------------------------- | ------------------------------------------------------------------------- |
-| `registerUse(playId)`         | Agrega un uso pendiente y devuelve su `id`                                |
+| `registerUse(play)`           | Agrega un uso pendiente y devuelve su `id`                                |
 | `resolve(id, outcome)`        | Le pone resultado: `number`, `instagram`, `failure` o `pending`           |
 | `undo(id, previous?)`         | Borra el uso o, si recibe el resultado previo, lo regresa a ese resultado |
 | `getStats(playId)` y `totals` | Contadores de una jugada y de toda la app                                 |
-| `entries`                     | Usos de la sesión, para pendientes e historial                            |
+| `scores`                      | Contadores de cada jugada que tenga alguno, también las de usuarios       |
+| `entries`                     | Los usos, para pendientes e historial                                     |
+| `restore(entry)`              | Regresa un uso recién borrado                                             |
+| `status`, `error` y `retry`   | Si el marcador de la cuenta ya cargó, falló o vive solo en memoria        |
 | `current` y `setCurrent`      | Posición de la jugada que se ve en Inicio                                 |
 
 ### Agregar una jugada
 
 1. Agrega un objeto a `plays` en [`plays.ts`](../src/data/plays.ts). Su `id` se vuelve la URL, y la lista, el detalle y los totales la toman solos.
-2. Deja `stats` en ceros si no es un dato de ejemplo.
+2. Elige sus `places` de [`places.ts`](../src/data/places.ts) y deja `stats` en ceros si no es un dato de ejemplo.
 3. Define `board`, el diagrama: posiciones (`you`, `her`, `friend`, `furniture`) y la ruta, en un lienzo de 100×60.
-4. Actualiza lo que está escrito a mano: "Doce formas…" en [`screens.tsx`](../src/components/jugada/screens.tsx#L128), "12 JUGADAS" en [`app-shell.tsx`](../src/components/jugada/app-shell.tsx#L69) y el conteo en [`scoreboard.test.ts`](../src/test/scoreboard.test.ts#L64).
+4. Suma el `id` a `isOfficial()` en [`firestore.rules`](../firestore.rules) y publica las reglas; si no, nadie podrá calificarla.
+5. Actualiza lo que está escrito a mano: "Doce formas…" en [`screens.tsx`](../src/components/jugada/screens.tsx#L171), "12 JUGADAS" en [`app-shell.tsx`](../src/components/jugada/app-shell.tsx#L93) y el conteo en [`scoreboard.test.ts`](../src/test/scoreboard.test.ts#L78).

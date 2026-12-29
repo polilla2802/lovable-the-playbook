@@ -32,4 +32,6 @@ use the editor.
 ## Project architecture
 - Use TanStack Start with React, TypeScript, Tailwind v4 and the existing shadcn controls; the supported router supplies the requested frontend routes.
 - Keep typed content in src/data and reusable presentation in src/components/jugada; this separates the pocket manual's content from its interface.
-- All play counters are derived through useScoreboard and its pure scoring helpers, with a root context in memory only; this keeps every screen consistent and makes future persistence replaceable.
+- All play counters are derived through useScoreboard and its pure scoring helpers, from a root context: Firestore when signed in, memory otherwise; counters are never stored.
+- Firebase is the backend (accounts, user plays, ratings, tips, images); see docs/firebase.md. Only src/lib/firebase imports the SDK, in `*.client.ts` files loaded on demand through `createClientOnlyFn`, so it never reaches the server.
+- Access is enforced by firestore.rules and storage.rules, not by the interface. The rules repeat the limits, places and tip categories in src/data and the ids of the 12 manual plays: change both sides together (a test compares them) and publish the rules.

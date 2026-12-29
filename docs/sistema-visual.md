@@ -113,7 +113,14 @@ Con `prefers-reduced-motion` solo quedan cambios de opacidad.
 | [`visuals.tsx`](../src/components/jugada/visuals.tsx)               | `LeatherSurface`, `FoilTitle`, `Ornament`, `TacticBoard`, `StatStrip`, `PlayCard`, `ScoreTile` |
 | [`app-shell.tsx`](../src/components/jugada/app-shell.tsx)           | `AppShell`, `BottomNav`                                                                        |
 | [`screens.tsx`](../src/components/jugada/screens.tsx)               | `HomeScreen`, `PlaysScreen`, `ManualScreen`, `ScoreboardScreen`, `PageHeading`, `LevelTabs`    |
+| [`play-lists.tsx`](../src/components/jugada/play-lists.tsx)         | `PlayRow`, `CommunityPlays`, `OwnPlays`, `SavedPlays`, `NoMatches`                             |
+| [`play-rating.tsx`](../src/components/jugada/play-rating.tsx)       | `PlayRating`                                                                                   |
+| [`tips-screen.tsx`](../src/components/jugada/tips-screen.tsx)       | `TipsScreen`, `TipReader`                                                                      |
+| [`account-screen.tsx`](../src/components/jugada/account-screen.tsx) | `AccountScreen`                                                                                |
+| [`form-controls.tsx`](../src/components/jugada/form-controls.tsx)   | `Field`, `ChoiceGroup`, `ImageField`                                                           |
+| [`user-content.tsx`](../src/components/jugada/user-content.tsx)     | `Byline`, `RatingLabel`, `InstantPhoto`, `OwnerTools`                                          |
+| [`states.tsx`](../src/components/jugada/states.tsx)                 | `Waiting`, `LoadError`, `SignInGate`, `SignInLink`                                             |
 | [`play-sheet.tsx`](../src/components/jugada/play-sheet.tsx)         | `PlaySheet`, `ResultPicker`                                                                    |
 | [`chapter-reader.tsx`](../src/components/jugada/chapter-reader.tsx) | `ChapterReader`                                                                                |
 
-Los íconos son de Lucide. Los componentes usan clases propias de `styles.css`, no utilidades de Tailwind; las pantallas de error y los componentes de shadcn sí las usan.
+Los íconos son de Lucide. La excepción es la G del botón de Google, que lleva sus colores oficiales y por eso está aparte, en `public/google-g.svg`. Los componentes usan clases propias de `styles.css`, no utilidades de Tailwind; las pantallas de error y los componentes de shadcn sí las usan.

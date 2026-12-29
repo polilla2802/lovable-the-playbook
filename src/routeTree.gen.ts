@@ -10,17 +10,30 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as CuentaRouteImport } from './routes/cuenta'
 import { Route as JugadasRouteImport } from './routes/jugadas'
 import { Route as ManualRouteImport } from './routes/manual'
 import { Route as MarcadorRouteImport } from './routes/marcador'
+import { Route as TipsRouteImport } from './routes/tips'
 import { Route as JugadasIndexRouteImport } from './routes/jugadas.index'
 import { Route as JugadasIdRouteImport } from './routes/jugadas.$id'
+import { Route as JugadasNuevaRouteImport } from './routes/jugadas.nueva'
 import { Route as ManualIndexRouteImport } from './routes/manual.index'
 import { Route as ManualCapituloRouteImport } from './routes/manual.$capitulo'
+import { Route as TipsIndexRouteImport } from './routes/tips.index'
+import { Route as TipsIdRouteImport } from './routes/tips.$id'
+import { Route as TipsNuevoRouteImport } from './routes/tips.nuevo'
+import { Route as JugadasIdEditarRouteImport } from './routes/jugadas.$id_.editar'
+import { Route as TipsIdEditarRouteImport } from './routes/tips.$id_.editar'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CuentaRoute = CuentaRouteImport.update({
+  id: '/cuenta',
+  path: '/cuenta',
   getParentRoute: () => rootRouteImport,
 } as any)
 const JugadasRoute = JugadasRouteImport.update({
@@ -38,6 +51,11 @@ const MarcadorRoute = MarcadorRouteImport.update({
   path: '/marcador',
   getParentRoute: () => rootRouteImport,
 } as any)
+const TipsRoute = TipsRouteImport.update({
+  id: '/tips',
+  path: '/tips',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const JugadasIndexRoute = JugadasIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -46,6 +64,11 @@ const JugadasIndexRoute = JugadasIndexRouteImport.update({
 const JugadasIdRoute = JugadasIdRouteImport.update({
   id: '/$id',
   path: '/$id',
+  getParentRoute: () => JugadasRoute,
+} as any)
+const JugadasNuevaRoute = JugadasNuevaRouteImport.update({
+  id: '/nueva',
+  path: '/nueva',
   getParentRoute: () => JugadasRoute,
 } as any)
 const ManualIndexRoute = ManualIndexRouteImport.update({
@@ -58,72 +81,145 @@ const ManualCapituloRoute = ManualCapituloRouteImport.update({
   path: '/$capitulo',
   getParentRoute: () => ManualRoute,
 } as any)
+const TipsIndexRoute = TipsIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => TipsRoute,
+} as any)
+const TipsIdRoute = TipsIdRouteImport.update({
+  id: '/$id',
+  path: '/$id',
+  getParentRoute: () => TipsRoute,
+} as any)
+const TipsNuevoRoute = TipsNuevoRouteImport.update({
+  id: '/nuevo',
+  path: '/nuevo',
+  getParentRoute: () => TipsRoute,
+} as any)
+const JugadasIdEditarRoute = JugadasIdEditarRouteImport.update({
+  id: '/$id_/editar',
+  path: '/$id/editar',
+  getParentRoute: () => JugadasRoute,
+} as any)
+const TipsIdEditarRoute = TipsIdEditarRouteImport.update({
+  id: '/$id_/editar',
+  path: '/$id/editar',
+  getParentRoute: () => TipsRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/cuenta': typeof CuentaRoute
   '/jugadas': typeof JugadasRouteWithChildren
   '/manual': typeof ManualRouteWithChildren
   '/marcador': typeof MarcadorRoute
+  '/tips': typeof TipsRouteWithChildren
   '/jugadas/$id': typeof JugadasIdRoute
+  '/jugadas/nueva': typeof JugadasNuevaRoute
   '/manual/$capitulo': typeof ManualCapituloRoute
+  '/tips/$id': typeof TipsIdRoute
+  '/tips/nuevo': typeof TipsNuevoRoute
   '/jugadas/': typeof JugadasIndexRoute
   '/manual/': typeof ManualIndexRoute
+  '/tips/': typeof TipsIndexRoute
+  '/jugadas/$id/editar': typeof JugadasIdEditarRoute
+  '/tips/$id/editar': typeof TipsIdEditarRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/cuenta': typeof CuentaRoute
   '/marcador': typeof MarcadorRoute
   '/jugadas/$id': typeof JugadasIdRoute
+  '/jugadas/nueva': typeof JugadasNuevaRoute
   '/manual/$capitulo': typeof ManualCapituloRoute
+  '/tips/$id': typeof TipsIdRoute
+  '/tips/nuevo': typeof TipsNuevoRoute
   '/jugadas': typeof JugadasIndexRoute
   '/manual': typeof ManualIndexRoute
+  '/tips': typeof TipsIndexRoute
+  '/jugadas/$id/editar': typeof JugadasIdEditarRoute
+  '/tips/$id/editar': typeof TipsIdEditarRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/cuenta': typeof CuentaRoute
   '/jugadas': typeof JugadasRouteWithChildren
   '/manual': typeof ManualRouteWithChildren
   '/marcador': typeof MarcadorRoute
+  '/tips': typeof TipsRouteWithChildren
   '/jugadas/$id': typeof JugadasIdRoute
+  '/jugadas/nueva': typeof JugadasNuevaRoute
   '/manual/$capitulo': typeof ManualCapituloRoute
+  '/tips/$id': typeof TipsIdRoute
+  '/tips/nuevo': typeof TipsNuevoRoute
   '/jugadas/': typeof JugadasIndexRoute
   '/manual/': typeof ManualIndexRoute
+  '/tips/': typeof TipsIndexRoute
+  '/jugadas/$id_/editar': typeof JugadasIdEditarRoute
+  '/tips/$id_/editar': typeof TipsIdEditarRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/cuenta'
     | '/jugadas'
     | '/manual'
     | '/marcador'
+    | '/tips'
     | '/jugadas/$id'
+    | '/jugadas/nueva'
     | '/manual/$capitulo'
+    | '/tips/$id'
+    | '/tips/nuevo'
     | '/jugadas/'
     | '/manual/'
+    | '/tips/'
+    | '/jugadas/$id/editar'
+    | '/tips/$id/editar'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/cuenta'
     | '/marcador'
     | '/jugadas/$id'
+    | '/jugadas/nueva'
     | '/manual/$capitulo'
+    | '/tips/$id'
+    | '/tips/nuevo'
     | '/jugadas'
     | '/manual'
+    | '/tips'
+    | '/jugadas/$id/editar'
+    | '/tips/$id/editar'
   id:
     | '__root__'
     | '/'
+    | '/cuenta'
     | '/jugadas'
     | '/manual'
     | '/marcador'
+    | '/tips'
     | '/jugadas/$id'
+    | '/jugadas/nueva'
     | '/manual/$capitulo'
+    | '/tips/$id'
+    | '/tips/nuevo'
     | '/jugadas/'
     | '/manual/'
+    | '/tips/'
+    | '/jugadas/$id_/editar'
+    | '/tips/$id_/editar'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  CuentaRoute: typeof CuentaRoute
   JugadasRoute: typeof JugadasRouteWithChildren
   ManualRoute: typeof ManualRouteWithChildren
   MarcadorRoute: typeof MarcadorRoute
+  TipsRoute: typeof TipsRouteWithChildren
 }
 
 declare module '@tanstack/react-router' {
@@ -133,6 +229,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/cuenta': {
+      id: '/cuenta'
+      path: '/cuenta'
+      fullPath: '/cuenta'
+      preLoaderRoute: typeof CuentaRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/jugadas': {
@@ -156,6 +259,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MarcadorRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/tips': {
+      id: '/tips'
+      path: '/tips'
+      fullPath: '/tips'
+      preLoaderRoute: typeof TipsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/jugadas/': {
       id: '/jugadas/'
       path: '/'
@@ -168,6 +278,13 @@ declare module '@tanstack/react-router' {
       path: '/$id'
       fullPath: '/jugadas/$id'
       preLoaderRoute: typeof JugadasIdRouteImport
+      parentRoute: typeof JugadasRoute
+    }
+    '/jugadas/nueva': {
+      id: '/jugadas/nueva'
+      path: '/nueva'
+      fullPath: '/jugadas/nueva'
+      preLoaderRoute: typeof JugadasNuevaRouteImport
       parentRoute: typeof JugadasRoute
     }
     '/manual/': {
@@ -184,17 +301,56 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ManualCapituloRouteImport
       parentRoute: typeof ManualRoute
     }
+    '/tips/': {
+      id: '/tips/'
+      path: '/'
+      fullPath: '/tips/'
+      preLoaderRoute: typeof TipsIndexRouteImport
+      parentRoute: typeof TipsRoute
+    }
+    '/tips/$id': {
+      id: '/tips/$id'
+      path: '/$id'
+      fullPath: '/tips/$id'
+      preLoaderRoute: typeof TipsIdRouteImport
+      parentRoute: typeof TipsRoute
+    }
+    '/tips/nuevo': {
+      id: '/tips/nuevo'
+      path: '/nuevo'
+      fullPath: '/tips/nuevo'
+      preLoaderRoute: typeof TipsNuevoRouteImport
+      parentRoute: typeof TipsRoute
+    }
+    '/jugadas/$id_/editar': {
+      id: '/jugadas/$id_/editar'
+      path: '/$id/editar'
+      fullPath: '/jugadas/$id/editar'
+      preLoaderRoute: typeof JugadasIdEditarRouteImport
+      parentRoute: typeof JugadasRoute
+    }
+    '/tips/$id_/editar': {
+      id: '/tips/$id_/editar'
+      path: '/$id/editar'
+      fullPath: '/tips/$id/editar'
+      preLoaderRoute: typeof TipsIdEditarRouteImport
+      parentRoute: typeof TipsRoute
+    }
   }
 }
 
 interface JugadasRouteChildren {
   JugadasIdRoute: typeof JugadasIdRoute
+  JugadasNuevaRoute: typeof JugadasNuevaRoute
   JugadasIndexRoute: typeof JugadasIndexRoute
+  JugadasIdEditarRoute: typeof JugadasIdEditarRoute
 }
 
 const JugadasRouteChildren: JugadasRouteChildren = {
   JugadasIdRoute: JugadasIdRoute,
+  JugadasNuevaRoute: JugadasNuevaRoute,
   JugadasIndexRoute: JugadasIndexRoute,
+  JugadasIdEditarRoute: JugadasIdEditarRoute,
 }
 
 const JugadasRouteWithChildren =
@@ -213,11 +369,29 @@ const ManualRouteChildren: ManualRouteChildren = {
 const ManualRouteWithChildren =
   ManualRoute._addFileChildren(ManualRouteChildren)
 
+interface TipsRouteChildren {
+  TipsIdRoute: typeof TipsIdRoute
+  TipsNuevoRoute: typeof TipsNuevoRoute
+  TipsIndexRoute: typeof TipsIndexRoute
+  TipsIdEditarRoute: typeof TipsIdEditarRoute
+}
+
+const TipsRouteChildren: TipsRouteChildren = {
+  TipsIdRoute: TipsIdRoute,
+  TipsNuevoRoute: TipsNuevoRoute,
+  TipsIndexRoute: TipsIndexRoute,
+  TipsIdEditarRoute: TipsIdEditarRoute,
+}
+
+const TipsRouteWithChildren = TipsRoute._addFileChildren(TipsRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  CuentaRoute: CuentaRoute,
   JugadasRoute: JugadasRouteWithChildren,
   ManualRoute: ManualRouteWithChildren,
   MarcadorRoute: MarcadorRoute,
+  TipsRoute: TipsRouteWithChildren,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

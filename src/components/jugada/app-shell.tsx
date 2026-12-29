@@ -1,6 +1,7 @@
 import { Link, useRouterState } from "@tanstack/react-router";
-import { House, BookOpen, Trophy, Layers, ArrowUpRight } from "lucide-react";
+import { House, BookOpen, Trophy, Layers, ArrowUpRight, UserRound } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
+import { useSession } from "@/hooks/use-session";
 import { LeatherSurface } from "./visuals";
 export function BottomNav() {
   const path = useRouterState({ select: (s) => s.location.pathname });
@@ -15,7 +16,13 @@ export function BottomNav() {
         <Link
           key={to}
           to={to}
-          className={path === to || (to !== "/" && path.startsWith(to)) ? "active" : ""}
+          className={
+            path === to ||
+            (to !== "/" && path.startsWith(to)) ||
+            (to === "/manual" && path.startsWith("/tips"))
+              ? "active"
+              : ""
+          }
           aria-current={path === to ? "page" : undefined}
         >
           <Icon size={21} strokeWidth={1.5} />
@@ -23,6 +30,25 @@ export function BottomNav() {
         </Link>
       ))}
     </nav>
+  );
+}
+function AccountLink() {
+  const session = useSession();
+  if (session.status === "off")
+    return (
+      <span>
+        EDICIÓN DE BOLSILLO <ArrowUpRight size={12} />
+      </span>
+    );
+  const label =
+    session.status === "signedOut"
+      ? "ENTRAR"
+      : (session.status === "signedIn" && session.alias) || "TU CUENTA";
+  return (
+    <Link to="/cuenta" className="account-link" aria-label={`Tu cuenta: ${label}`}>
+      <span>{label}</span>
+      <UserRound size={17} strokeWidth={1.5} />
+    </Link>
   );
 }
 export function AppShell({ children }: { children: ReactNode }) {
@@ -50,9 +76,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             <span className="brand-diamond">J</span>
             <span>LA JUGADA</span>
           </Link>
-          <span>
-            EDICIÓN DE BOLSILLO <ArrowUpRight size={12} />
-          </span>
+          <AccountLink />
         </header>
         {children}
         <BottomNav />

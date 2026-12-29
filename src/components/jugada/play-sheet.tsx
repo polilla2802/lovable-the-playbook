@@ -1,11 +1,29 @@
 import { useState } from "react";
-import { useNavigate } from "@tanstack/react-router";
-import { Copy, X, MapPin, ArrowRight, Check, Instagram, Phone, Clock } from "lucide-react";
+import { Link } from "@tanstack/react-router";
+import {
+  Copy,
+  X,
+  MapPin,
+  ArrowRight,
+  Check,
+  Instagram,
+  Phone,
+  Clock,
+  Bookmark,
+  BookmarkCheck,
+} from "lucide-react";
 import { toast } from "sonner";
 import { Drawer, DrawerContent, DrawerTitle, DrawerDescription } from "@/components/ui/drawer";
+import { useCloseSheet } from "@/hooks/use-close-sheet";
 import { useScoreboard } from "@/hooks/use-scoreboard";
+import { useUid } from "@/hooks/use-session";
+import { useDeletePlay, useSavedState } from "@/hooks/use-user-plays";
+import { placesLabel } from "@/data/places";
 import { levels } from "@/data/plays";
-import type { Play, Outcome } from "@/types";
+import { errorMessage } from "@/lib/firebase/errors";
+import type { Play, Outcome, UserPlay } from "@/types";
+import { PlayRating } from "./play-rating";
+import { Byline, InstantPhoto, OwnerTools } from "./user-content";
 import { TacticBoard, StatStrip } from "./visuals";
 export function ResultPicker({ onChoose }: { onChoose: (outcome: Outcome) => void }) {
   return (
@@ -32,20 +50,63 @@ export function ResultPicker({ onChoose }: { onChoose: (outcome: Outcome) => voi
     </div>
   );
 }
-export function PlaySheet({ play }: { play: Play }) {
-  const navigate = useNavigate();
+function SaveButton({ playId }: { playId: string }) {
+  const { saved, change } = useSavedState(playId);
+  const Icon = saved ? BookmarkCheck : Bookmark;
+  return (
+    <div className="sheet-tools">
+      <button
+        className="paper-button"
+        aria-pressed={saved}
+        disabled={saved === undefined || change.isPending}
+        onClick={() =>
+          change.mutate(!saved, {
+            onSuccess: () => toast(saved ? "La quitaste de tus guardadas." : "Guardada."),
+            onError: (error) => {
+              console.error(error);
+              toast(errorMessage(error));
+            },
+          })
+        }
+      >
+        <Icon size={18} /> {saved ? "Guardada" : "Guardar"}
+      </button>
+    </div>
+  );
+}
+function PlayOwnerTools({ play, onDeleted }: { play: UserPlay; onDeleted: () => void }) {
+  const remove = useDeletePlay();
+  return (
+    <OwnerTools
+      editLink={
+        <Link className="paper-button" to="/jugadas/$id/editar" params={{ id: play.id }} search>
+          Editar
+        </Link>
+      }
+      warning="¿Borrarla para siempre? También se van sus calificaciones."
+      onDelete={async () => {
+        await remove.mutateAsync(play);
+        toast("Jugada borrada.");
+        onDeleted();
+      }}
+    />
+  );
+}
+export function PlaySheet({ play }: { play: Play | UserPlay }) {
+  const close = useCloseSheet("/jugadas");
+  const uid = useUid();
+  const userPlay = "ownerId" in play ? play : null;
   const score = useScoreboard();
   const [entry, setEntry] = useState<string | null>(null);
   const [stamp, setStamp] = useState("");
   const [copied, setCopied] = useState(false);
-  const close = () => navigate({ to: "/jugadas" });
   const announce = (id: string) =>
     toast("Jugada registrada. Quedó pendiente.", {
       id,
       action: { label: "Deshacer", onClick: () => { score.undo(id); setEntry(null); setStamp(""); } },
     });
   const register = () => {
-    const id = score.registerUse(play.id);
+    const id = score.registerUse(play);
     setEntry(id);
     announce(id);
   };
@@ -64,20 +125,24 @@ export function PlaySheet({ play }: { play: Play }) {
     <Drawer
       open
       onOpenChange={(open) => {
-        if (!open) void close();
+        if (!open) close();
       }}
       shouldScaleBackground={false}
     >
       <DrawerContent className="play-sheet">
         <div className="sheet-scroll">
-          <button className="close-button" aria-label="Cerrar jugada" onClick={() => void close()}>
+          <button className="close-button" aria-label="Cerrar jugada" onClick={close}>
             <X size={20} />
           </button>
           {entry ? (
             <ResultPicker onChoose={choose} />
           ) : (
             <>
-              <TacticBoard play={play} animate />
+              {userPlay?.image ? (
+                <InstantPhoto image={userPlay.image} alt={`Foto de ${play.name}`} />
+              ) : (
+                <TacticBoard play={play} animate />
+              )}
               <div className="card-meta">
                 <span>NIVEL {levels.find((l) => l.level === play.level)?.numeral}</span>
                 <span>{play.type}</span>
@@ -85,8 +150,9 @@ export function PlaySheet({ play }: { play: Play }) {
               <DrawerTitle className="sheet-title">{play.name}</DrawerTitle>
               <DrawerDescription className="place">
                 <MapPin size={15} />
-                {play.place}
+                {placesLabel(play.places)}
               </DrawerDescription>
+              {userPlay && <Byline content={userPlay} />}
               <div className="quote-block">
                 <p className="play-quote">“{play.line}”</p>
                 <button
@@ -110,7 +176,7 @@ export function PlaySheet({ play }: { play: Play }) {
                   <h3>EL PLAN</h3>
                   <ol>
                     {play.steps.map((step, i) => (
-                      <li key={step}>
+                      <li key={i}>
                         <span>{i + 1}</span>
                         {step}
                       </li>
@@ -118,19 +184,28 @@ export function PlaySheet({ play }: { play: Play }) {
                   </ol>
                 </section>
               )}
-              <section className="sheet-section">
-                <h3>EL CIERRE</h3>
-                <p>“{play.closing}”</p>
-              </section>
+              {play.closing && (
+                <section className="sheet-section">
+                  <h3>EL CIERRE</h3>
+                  <p>“{play.closing}”</p>
+                </section>
+              )}
               <section className="sheet-section exit-section">
                 <h3>LA RETIRADA</h3>
-                <p>“{play.exit}”</p>
+                {play.exit && <p>“{play.exit}”</p>}
                 <small>Un no se acepta a la primera. Siempre.</small>
               </section>
               <StatStrip stats={score.getStats(play.id)} paper />
               {stamp && (
                 <div className={`ink-stamp ${stamp === "BATEADO" ? "failed" : ""}`}>{stamp}</div>
               )}
+              <PlayRating playId={play.id} rating={userPlay?.rating} />
+              {userPlay &&
+                (userPlay.ownerId === uid ? (
+                  <PlayOwnerTools play={userPlay} onDeleted={close} />
+                ) : (
+                  <SaveButton playId={play.id} />
+                ))}
             </>
           )}
         </div>

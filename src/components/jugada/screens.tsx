@@ -3,7 +3,9 @@ import {
   ArrowRight,
   Shuffle,
   BookOpen,
+  ChevronDown,
   ChevronRight,
+  MapPin,
   Trophy,
   X,
   Clock,
@@ -12,12 +14,25 @@ import {
 } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
+import { places } from "@/data/places";
+import {
+  matchesFilters,
+  parsePlaySearch,
+  type PlayFilters,
+  type PlaySearch,
+} from "@/data/play-search";
 import { plays, levels } from "@/data/plays";
 import { chapters } from "@/data/tips";
 import { useScoreboard, effectiveness, nextPlayIndex, totalStats } from "@/hooks/use-scoreboard";
-import type { Entry, Outcome } from "@/types";
+import { useSession, useUid } from "@/hooks/use-session";
+import { useOfficialRatings } from "@/hooks/use-user-plays";
+import { accountsEnabled } from "@/lib/firebase/config";
+import type { Entry, Level, Outcome, Place, PlayType } from "@/types";
+import { CommunityPlays, NoMatches, OwnPlays, PlayRow, SavedPlays } from "./play-lists";
 import { FoilTitle, Ornament, PlayCard, ScoreTile, StatStrip } from "./visuals";
 import { ResultPicker } from "./play-sheet";
+import { LoadError, SignInLink, Waiting } from "./states";
+import { RatingLabel } from "./user-content";
 import { Drawer, DrawerContent, DrawerTitle, DrawerDescription } from "@/components/ui/drawer";
 export function HomeScreen() {
   const score = useScoreboard();
@@ -91,17 +106,17 @@ export function LevelTabs({
   level,
   onChange,
 }: {
-  level: string;
-  onChange: (level: string) => void;
+  level: Level | undefined;
+  onChange: (level: Level | undefined) => void;
 }) {
   return (
     <div className="level-tabs" role="group" aria-label="Filtrar por nivel">
       {[
-        { value: "", label: "Todas" },
-        ...levels.map((l) => ({ value: String(l.level), label: l.numeral })),
+        { value: undefined, label: "Todas" },
+        ...levels.map((l) => ({ value: l.level, label: l.numeral })),
       ].map((o) => (
         <button
-          key={o.value}
+          key={o.label}
           className={level === o.value ? "selected" : ""}
           aria-pressed={level === o.value}
           onClick={() => onChange(o.value)}
@@ -112,38 +127,73 @@ export function LevelTabs({
     </div>
   );
 }
-export function PlaysScreen({ level = "", type = "" }: { level?: string; type?: string }) {
-  const navigate = useNavigate({ from: "/jugadas/" });
-  const score = useScoreboard();
-  const filter = (l: string, t: string) =>
-    navigate({ to: "/jugadas", search: { ...(l ? { level: l } : {}), ...(t ? { type: t } : {}) } });
-  const shown = plays.filter(
-    (p) => (!level || String(p.level) === level) && (!type || p.type === type),
-  );
+function PlaceFilter({
+  place,
+  onChange,
+}: {
+  place: Place | undefined;
+  onChange: (place: Place | undefined) => void;
+}) {
   return (
-    <main className="section-screen">
-      <PageHeading
-        label="ELIGE TU ESTRATEGIA"
-        title="Las jugadas"
-        subtitle="Doce formas de dejar de pensarlo tanto."
-      />
-      <LevelTabs level={level} onChange={(l) => void filter(l, type)} />
-      <div className="type-tabs" role="group" aria-label="Filtrar por tipo">
-        {[
-          { value: "", label: "Todo" },
-          { value: "piropo", label: "Piropos" },
-          { value: "situación", label: "Situaciones" },
-        ].map((t) => (
-          <button
-            key={t.value}
-            onClick={() => void filter(level, t.value)}
-            className={type === t.value ? "selected" : ""}
-            aria-pressed={type === t.value}
-          >
-            {t.label}
-          </button>
+    <div className={`place-filter ${place ? "selected" : ""}`}>
+      <MapPin size={18} />
+      <select
+        aria-label="Filtrar por lugar"
+        value={place ?? ""}
+        onChange={(event) => onChange(places.find((p) => p.value === event.target.value)?.value)}
+      >
+        <option value="">Todos los lugares</option>
+        {places.map((p) => (
+          <option key={p.value} value={p.value}>
+            {p.label}
+          </option>
         ))}
-      </div>
+      </select>
+      <ChevronDown size={18} />
+    </div>
+  );
+}
+const playTypes: { value: PlayType | undefined; label: string }[] = [
+  { value: undefined, label: "Todo" },
+  { value: "piropo", label: "Piropos" },
+  { value: "situación", label: "Situaciones" },
+];
+const playLists: {
+  lista: PlaySearch["lista"];
+  tab: string;
+  label: string;
+  subtitle: string;
+}[] = [
+  {
+    lista: undefined,
+    tab: "El manual",
+    label: "ELIGE TU ESTRATEGIA",
+    subtitle: "Doce formas de dejar de pensarlo tanto.",
+  },
+  {
+    lista: "comunidad",
+    tab: "Comunidad",
+    label: "LO QUE OTROS YA SE ATREVIERON A DECIR",
+    subtitle: "Unas funcionan. Todas tienen historia.",
+  },
+  {
+    lista: "mias",
+    tab: "Mías",
+    label: "DE TU PUÑO Y LETRA",
+    subtitle: "Las que ensayas en la regadera, por fin escritas.",
+  },
+  {
+    lista: "guardadas",
+    tab: "Guardadas",
+    label: "COPIADAS CON PERMISO",
+    subtitle: "Las de otros que un día de estos vas a usar.",
+  },
+];
+function ManualPlays({ filters }: { filters: PlayFilters }) {
+  const ratings = useOfficialRatings(true);
+  const shown = plays.filter((play) => matchesFilters(play, filters));
+  return (
+    <>
       {levels.map((l) => {
         const group = shown.filter((p) => p.level === l.level);
         if (!group.length) return null;
@@ -156,29 +206,96 @@ export function PlaysScreen({ level = "", type = "" }: { level?: string; type?: 
                 <p>{l.description}</p>
               </div>
             </div>
-            {group.map((p) => (
-              <Link className="play-row" key={p.id} to="/jugadas/$id" params={{ id: p.id }}>
-                <div className="row-main">
-                  <h3>{p.name}</h3>
-                  <p>{p.line}</p>
-                  <div className="row-details">
-                    <span className="type-label">{p.type}</span>
-                    <StatStrip stats={score.getStats(p.id)} />
-                  </div>
-                </div>
-                <ChevronRight size={19} />
-              </Link>
-            ))}
+            {group.map((p) => {
+              const rating = ratings.data?.[p.id];
+              return (
+                <PlayRow key={p.id} play={p} caption={rating && <RatingLabel rating={rating} />} />
+              );
+            })}
           </section>
         );
       })}
-      {!shown.length && (
-        <div className="empty-state">
-          <BookOpen />
-          <p>Aquí no hay jugadas todavía. Prueba otro nivel.</p>
-        </div>
+      {!shown.length && <NoMatches />}
+    </>
+  );
+}
+export function PlaysScreen(props: PlaySearch) {
+  // El router deja pasar lo que no existe ("?level=9"). Aquí solo quedan los filtros válidos.
+  const search = parsePlaySearch({ ...props });
+  const { lista, ...filters } = search;
+  const navigate = useNavigate();
+  const uid = useUid();
+  const heading = playLists.find((l) => l.lista === lista) ?? playLists[0]!;
+  const filter = (next: { [Key in keyof PlayFilters]: PlayFilters[Key] | undefined }) =>
+    void navigate({ to: "/jugadas", search: parsePlaySearch({ ...search, ...next }) });
+  return (
+    <main className="section-screen">
+      <PageHeading label={heading.label} title="Las jugadas" subtitle={heading.subtitle} />
+      {accountsEnabled && (
+        <nav className="list-tabs" aria-label="Elegir lista">
+          {playLists.map((l) => (
+            <Link
+              key={l.tab}
+              to="/jugadas"
+              search={parsePlaySearch({ ...filters, lista: l.lista })}
+              className={l === heading ? "selected" : ""}
+              aria-current={l === heading ? "page" : undefined}
+            >
+              {l.tab}
+            </Link>
+          ))}
+        </nav>
+      )}
+      {(!lista || uid) && (
+        <>
+          <PlaceFilter place={filters.lugar} onChange={(lugar) => filter({ lugar })} />
+          <LevelTabs level={filters.level} onChange={(level) => filter({ level })} />
+          <div className="type-tabs" role="group" aria-label="Filtrar por tipo">
+            {playTypes.map((t) => (
+              <button
+                key={t.label}
+                onClick={() => filter({ type: t.value })}
+                className={filters.type === t.value ? "selected" : ""}
+                aria-pressed={filters.type === t.value}
+              >
+                {t.label}
+              </button>
+            ))}
+          </div>
+        </>
+      )}
+      {lista === "comunidad" ? (
+        <CommunityPlays filters={filters} />
+      ) : lista === "mias" ? (
+        <OwnPlays filters={filters} />
+      ) : lista === "guardadas" ? (
+        <SavedPlays filters={filters} />
+      ) : (
+        <ManualPlays filters={filters} />
       )}
     </main>
+  );
+}
+export function ManualTabs({ current }: { current: "/manual" | "/tips" }) {
+  if (!accountsEnabled) return null;
+  return (
+    <nav className="list-tabs" aria-label="Elegir sección">
+      {(
+        [
+          { to: "/manual", label: "Capítulos" },
+          { to: "/tips", label: "Tips" },
+        ] as const
+      ).map(({ to, label }) => (
+        <Link
+          key={to}
+          to={to}
+          className={to === current ? "selected" : ""}
+          aria-current={to === current ? "page" : undefined}
+        >
+          {label}
+        </Link>
+      ))}
+    </nav>
   );
 }
 export function ManualScreen() {
@@ -189,6 +306,7 @@ export function ManualScreen() {
         title="El manual"
         subtitle="La frase abre la puerta. Tú haces lo demás."
       />
+      <ManualTabs current="/manual" />
       <div className="manual-preface">
         <Feather size={22} />
         <p>
@@ -225,7 +343,6 @@ export function ManualScreen() {
 }
 function PendingResult({ entry, onClose }: { entry: Entry; onClose: () => void }) {
   const score = useScoreboard();
-  const play = plays.find((p) => p.id === entry.playId);
   return (
     <Drawer
       open
@@ -239,8 +356,8 @@ function PendingResult({ entry, onClose }: { entry: Entry; onClose: () => void }
           <button className="close-button" aria-label="Cerrar resultado" onClick={onClose}>
             <X size={20} />
           </button>
-          <DrawerTitle className="sr-only">Resolver {play?.name}</DrawerTitle>
-          <DrawerDescription>{play?.name}</DrawerDescription>
+          <DrawerTitle className="sr-only">Resolver {entry.playName}</DrawerTitle>
+          <DrawerDescription>{entry.playName}</DrawerDescription>
           <ResultPicker
             onChoose={(outcome: Outcome) => {
               score.resolve(entry.id, outcome);
@@ -255,25 +372,65 @@ function PendingResult({ entry, onClose }: { entry: Entry; onClose: () => void }
     </Drawer>
   );
 }
+const RECENT = 10;
+/** Hora si fue hoy; si no, el día y la hora. */
+function formatWhen(usedAt: number) {
+  const date = new Date(usedAt);
+  const time = { hour: "2-digit", minute: "2-digit" } as const;
+  return date.toDateString() === new Date().toDateString()
+    ? date.toLocaleTimeString("es-MX", time)
+    : date.toLocaleDateString("es-MX", { day: "numeric", month: "short", ...time });
+}
+function ScoreboardNote() {
+  const session = useSession();
+  if (session.status === "signedIn")
+    return <p className="session-note">Tu marcador está guardado en tu cuenta.</p>;
+  return (
+    <>
+      <p className="session-note">
+        El marcador vive en esta sesión. Al recargar, vuelve al inicio.
+      </p>
+      {session.status === "signedOut" && (
+        <SignInLink className="text-link">
+          Entra a tu cuenta para guardarlo <ArrowRight size={16} />
+        </SignInLink>
+      )}
+    </>
+  );
+}
 export function ScoreboardScreen() {
   const score = useScoreboard();
+  const session = useSession();
   const [pending, setPending] = useState<Entry | null>(null);
-  const eligible = plays.filter((p) => score.getStats(p.id).uses >= 3);
+  const [showAll, setShowAll] = useState(false);
+  const eligible = score.scores.filter((s) => s.stats.uses >= 3);
   const star = [...eligible].sort(
-    (a, b) =>
-      (effectiveness(score.getStats(b.id)) ?? -1) - (effectiveness(score.getStats(a.id)) ?? -1),
+    (a, b) => (effectiveness(b.stats) ?? -1) - (effectiveness(a.stats) ?? -1),
   )[0];
-  const beaten = [...eligible].sort(
-    (a, b) => score.getStats(b.id).failures - score.getStats(a.id).failures,
-  )[0];
+  const beaten = [...eligible].sort((a, b) => b.stats.failures - a.stats.failures)[0];
   const rate = effectiveness(score.totals);
+  const history = [...score.entries].reverse();
+  const heading = (
+    <PageHeading
+      label="HASTA LOS FALLOS SUMAN EXPERIENCIA"
+      title="El marcador"
+      subtitle="Aquí se anota todo. Sin editar la historia."
+    />
+  );
+  if (score.status === "loading" || score.status === "error")
+    return (
+      <main className="section-screen">
+        {heading}
+        {score.status === "error" ? (
+          <LoadError error={score.error} onRetry={score.retry} />
+        ) : (
+          <Waiting />
+        )}
+      </main>
+    );
   return (
     <main className="section-screen">
-      <PageHeading
-        label="HASTA LOS FALLOS SUMAN EXPERIENCIA"
-        title="El marcador"
-        subtitle="Aquí se anota todo. Sin editar la historia."
-      />
+      {heading}
       <div className="scoreboard">
         <div className="scoreboard-top">
           <span>LOCAL: TÚ</span>
@@ -294,7 +451,7 @@ export function ScoreboardScreen() {
       <div className="level-breakdown">
         {levels.map((l) => {
           const s = totalStats(
-            plays.filter((p) => p.level === l.level).map((p) => score.getStats(p.id)),
+            score.scores.filter((play) => play.level === l.level).map((play) => play.stats),
           );
           return (
             <div className="breakdown-row" key={l.level}>
@@ -342,8 +499,8 @@ export function ScoreboardScreen() {
             <small>
               {play
                 ? label === "JUGADA ESTRELLA"
-                  ? `${effectiveness(score.getStats(play.id))}% de efectividad`
-                  : `${score.getStats(play.id).failures} fallos`
+                  ? `${effectiveness(play.stats)}% de efectividad`
+                  : `${play.stats.failures} fallos`
                 : "Mínimo 3 usos para calificar"}
             </small>
           </div>
@@ -358,8 +515,8 @@ export function ScoreboardScreen() {
           <button key={e.id} className="history-row pending-row" onClick={() => setPending(e)}>
             <Clock size={18} />
             <span>
-              <b>{plays.find((p) => p.id === e.playId)?.name}</b>
-              <small>{e.time} · ¿Cómo terminó la historia?</small>
+              <b>{e.playName}</b>
+              <small>{formatWhen(e.usedAt)} · ¿Cómo terminó la historia?</small>
             </span>
             <ChevronRight size={18} />
           </button>
@@ -367,8 +524,10 @@ export function ScoreboardScreen() {
       {!score.totals.pending && (
         <p className="quiet-empty">Todo al día. Ahora falta salir a jugar.</p>
       )}
-      <h2 className="section-label">HISTORIAL DE LA SESIÓN</h2>
-      {[...score.entries].reverse().map((e) => (
+      <h2 className="section-label">
+        {score.status === "saved" ? "HISTORIAL" : "HISTORIAL DE LA SESIÓN"}
+      </h2>
+      {(showAll ? history : history.slice(0, RECENT)).map((e) => (
         <div className="history-row" key={e.id}>
           {e.outcome === "failure" ? (
             <X size={18} className="failure" />
@@ -378,9 +537,9 @@ export function ScoreboardScreen() {
             <Check size={18} className="success" />
           )}
           <span>
-            <b>{plays.find((p) => p.id === e.playId)?.name}</b>
+            <b>{e.playName}</b>
             <small>
-              {e.time} ·{" "}
+              {formatWhen(e.usedAt)} ·{" "}
               {e.outcome === "number"
                 ? "Me dio su número"
                 : e.outcome === "instagram"
@@ -391,23 +550,35 @@ export function ScoreboardScreen() {
             </small>
           </span>
           <button
-            aria-label={`Deshacer uso de ${plays.find((p) => p.id === e.playId)?.name}`}
-            onClick={() => score.undo(e.id)}
+            aria-label={`Borrar uso de ${e.playName}`}
+            onClick={() => {
+              score.undo(e.id);
+              toast("Registro borrado.", {
+                action: { label: "Deshacer", onClick: () => score.restore(e) },
+              });
+            }}
           >
-            Deshacer
+            Borrar
           </button>
         </div>
       ))}
+      {!showAll && history.length > RECENT && (
+        <button className="secondary-button" onClick={() => setShowAll(true)}>
+          Ver los {history.length} registros
+        </button>
+      )}
       {!score.entries.length && (
         <p className="quiet-empty">
-          Tu historia de hoy está por escribirse.
-          <br />
-          Las cifras de arriba incluyen las jugadas de ejemplo.
+          Tu historia está por escribirse.
+          {session.status === "off" && (
+            <>
+              <br />
+              Las cifras de arriba incluyen las jugadas de ejemplo.
+            </>
+          )}
         </p>
       )}
-      <p className="session-note">
-        El marcador vive en esta sesión. Al recargar, vuelve al inicio.
-      </p>
+      <ScoreboardNote />
       {pending && <PendingResult entry={pending} onClose={() => setPending(null)} />}
     </main>
   );

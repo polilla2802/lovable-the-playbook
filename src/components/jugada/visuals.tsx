@@ -26,12 +26,13 @@ export function Ornament() {
   );
 }
 export function TacticBoard({ play, animate = false }: { play: Play; animate?: boolean }) {
+  const furniture = play.board.nodes.find((node) => node.kind === "furniture")?.label ?? "BARRA";
   return (
     <div className="tactic-board">
       <svg
         viewBox="0 0 100 60"
         role="img"
-        aria-label={`Plan de ${play.name}: tú te acercas de frente a ella, rodeando la barra${play.type === "situación" ? ", tus amigos esperan detrás" : ""}.`}
+        aria-label={`Plan de ${play.name}: tú te acercas de frente a ella, rodeando la ${furniture.toLowerCase()}${play.type === "situación" ? ", tus amigos esperan detrás" : ""}.`}
       >
         <defs>
           <marker
@@ -73,7 +74,7 @@ export function TacticBoard({ play, animate = false }: { play: Play; animate?: b
             ) : (
               <>
                 <rect x={node.x} y={node.y} width={node.w} height={node.h} rx="0.7" />
-                <text x={node.x + (node.w ?? 0) / 2} y={node.y + 11}>
+                <text x={node.x + (node.w ?? 0) / 2} y={node.y + (node.h ?? 0) + 6}>
                   {node.label}
                 </text>
               </>

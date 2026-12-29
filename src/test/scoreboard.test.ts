@@ -4,22 +4,26 @@ import { chapters } from "@/data/tips";
 import {
   totalStats,
   effectiveness,
-  scoreEntries,
+  scorePlays,
   resolveEntry,
   nextPlayIndex,
 } from "@/hooks/use-scoreboard";
-import type { Entry } from "@/types";
+import type { Entry, Outcome } from "@/types";
+
+function use(playId: string, outcome: Outcome): Entry {
+  return { id: "1", playId, playName: "Una jugada", level: 2, outcome, usedAt: 0 };
+}
+function demoStats(entries: Entry[], playId: string) {
+  return scorePlays(entries, true).find((score) => score.id === playId)?.stats;
+}
 describe("scoring rules", () => {
   it("derives the exact mock totals", () => {
-    const totals = totalStats(plays.map((p) => p.stats));
+    const totals = totalStats(scorePlays([], true).map((score) => score.stats));
     expect(totals).toEqual({ uses: 62, successes: 29, failures: 33, pending: 0 });
     expect(effectiveness(totals)).toBe(47);
   });
   it("records an unanswered use as pending", () => {
-    const entries: Entry[] = [
-      { id: "1", playId: "la-encuesta", outcome: "pending", time: "18:00" },
-    ];
-    expect(scoreEntries(entries, "la-encuesta")).toEqual({
+    expect(demoStats([use("la-encuesta", "pending")], "la-encuesta")).toEqual({
       uses: 13,
       successes: 7,
       failures: 5,
@@ -27,33 +31,42 @@ describe("scoring rules", () => {
     });
   });
   it.each(["number", "instagram"] as const)("counts %s as a success", (outcome) => {
-    const entries: Entry[] = [
-      { id: "1", playId: "la-encuesta", outcome: "pending", time: "18:00" },
-    ];
-    const s = scoreEntries(resolveEntry(entries, "1", outcome), "la-encuesta");
+    const s = demoStats(resolveEntry([use("la-encuesta", "pending")], "1", outcome), "la-encuesta");
     expect(s).toEqual({ uses: 13, successes: 8, failures: 5, pending: 0 });
-    expect(s.uses).toBe(s.successes + s.failures + s.pending);
   });
   it("counts rejection as a failure", () => {
-    expect(
-      scoreEntries(
-        [{ id: "1", playId: "el-contrato", outcome: "failure", time: "18:00" }],
-        "el-contrato",
-      ),
-    ).toEqual({ uses: 1, successes: 0, failures: 1, pending: 0 });
+    expect(demoStats([use("el-contrato", "failure")], "el-contrato")).toEqual({
+      uses: 1,
+      successes: 0,
+      failures: 1,
+      pending: 0,
+    });
   });
-  it("undoing a use restores the original counters", () => {
-    const entries: Entry[] = [{ id: "1", playId: "la-encuesta", outcome: "number", time: "18:00" }];
-    expect(
-      scoreEntries(
-        entries.filter((e) => e.id !== "1"),
-        "la-encuesta",
-      ),
-    ).toEqual(plays[0]?.stats);
+  it("without entries, keeps the original counters", () => {
+    expect(demoStats([], "la-encuesta")).toEqual(plays[0]?.stats);
   });
   it("undoing resolution returns a use to pending", () => {
-    const entries: Entry[] = [{ id: "1", playId: "la-encuesta", outcome: "number", time: "18:00" }];
-    expect(scoreEntries(resolveEntry(entries, "1", "pending"), "la-encuesta").pending).toBe(1);
+    const entries = resolveEntry([use("la-encuesta", "number")], "1", "pending");
+    expect(demoStats(entries, "la-encuesta")?.pending).toBe(1);
+  });
+  it("con Firebase, los números de ejemplo no cuentan", () => {
+    const scores = scorePlays([use("la-encuesta", "number")], false);
+    expect(scores).toHaveLength(12);
+    expect(totalStats(scores.map((score) => score.stats))).toEqual({
+      uses: 1,
+      successes: 1,
+      failures: 0,
+      pending: 0,
+    });
+  });
+  it("suma las jugadas de usuarios, aunque ya no existan", () => {
+    const entries = [use("abc", "number"), { ...use("abc", "failure"), id: "2" }];
+    expect(scorePlays(entries, false).at(-1)).toEqual({
+      id: "abc",
+      name: "Una jugada",
+      level: 2,
+      stats: { uses: 2, successes: 1, failures: 1, pending: 0 },
+    });
   });
   it("has no percentage without resolved results", () =>
     expect(effectiveness({ uses: 1, successes: 0, failures: 0, pending: 1 })).toBeNull());

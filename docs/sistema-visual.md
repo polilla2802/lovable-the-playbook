@@ -68,13 +68,17 @@ Los tokens propios no existen como clases de Tailwind: `bg-primary` funciona, `b
 
 Las cinco fuentes son de Google Fonts, pero se instalan con Fontsource y viajan dentro de la app: no se descargan de Google y su licencia (OFL 1.1) permite uso comercial. Solo se carga el juego de caracteres latino, que cubre el español.
 
-| Fuente         | Pesos cargados             | Para qué                                      | Tamaños en la app                                                       |
-| -------------- | -------------------------- | --------------------------------------------- | ----------------------------------------------------------------------- |
-| Amarante       | 400                        | Logo, títulos y nombres de jugadas            | Logo 48–57 px, títulos 38–41 px, detalle 33 px, listas 22 px            |
-| Bebas Neue     | 400                        | Botones, etiquetas, pestañas y números        | Marcador 54 px, botón primario 17–19 px, barra 13 px, etiquetas 9–13 px |
-| Cinzel         | 600                        | Números romanos de nivel y folios de capítulo | 25 px y 13 px; 10 px en los márgenes de escritorio                      |
-| Kaushan Script | 400                        | Notas manuscritas sobre papel                 | 12 px en la ficha, 21 px en los capítulos                               |
-| Crimson Pro    | 400, 400 itálica, 500, 600 | Texto corrido y piropos                       | Base 18 px, piropos 24–25 px, capítulos 23 px, notas 12–16 px           |
+| Fuente         | Pesos cargados             | Para qué                                      | Tamaños en la app                                                        |
+| -------------- | -------------------------- | --------------------------------------------- | ------------------------------------------------------------------------ |
+| Amarante       | 400                        | Logo, títulos y nombres de jugadas            | Logo 48–57 px, títulos 38–41 px, detalle 34 px, listas 24 px             |
+| Bebas Neue     | 400                        | Botones, etiquetas, pestañas y números        | Marcador 56 px, botón primario 21–24 px, barra 16 px, etiquetas 14–18 px |
+| Cinzel         | 600                        | Números romanos de nivel y folios de capítulo | 27 px y 16 px; 13 px en los márgenes de escritorio                       |
+| Kaushan Script | 400                        | Notas manuscritas sobre papel                 | 18 px en la ficha, 23 px en los capítulos                                |
+| Crimson Pro    | 400, 400 itálica, 500, 600 | Texto corrido y piropos                       | Base 19 px, piropos 26 px, capítulos 23 px, notas 17–18 px               |
+
+**Tamaño mínimo.** La app se usa sobre todo en el celular, así que en pantalla ningún texto mide menos de 14 px y el texto corrido empieza en 17. La excepción es el pizarrón en pantallas de 370 px o menos: su leyenda y sus rótulos bajan a 13.
+
+Los rótulos del pizarrón van dentro del dibujo y crecen con él: miden 5.8 unidades del SVG, unos 15 px en la ficha de Inicio y 18 en el detalle. Con más de 6 unidades empiezan a encimarse en algunas jugadas.
 
 Los títulos `FoilTitle` van en mayúsculas, con interlineado de 0.95 y un degradado vertical de `oro-luz` a `oro` a `oro-sombra`.
 

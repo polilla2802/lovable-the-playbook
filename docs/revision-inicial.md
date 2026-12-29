@@ -25,14 +25,14 @@ Estado de lo que entregó Lovable en el commit `11da9eb`, revisado el 28 de dici
 
 - **Los pizarrones tácticos se repiten.** Eran el elemento distintivo, pero solo hay 8 diagramas distintos para 12 jugadas y 3 trayectos en total. Tú y ella siempre están en el mismo lugar, y aparecen amigos en jugadas que no los mencionan. ~~La descripción para lectores de pantalla dice "rodeando la barra" aunque haya una mesa~~ y ~~la etiqueta "MESA" se encima con el dibujo~~ (corregido).
 - **El semáforo del capítulo 4 no tiene amarillo.** Esa señal sale en café, porque el dorado no se lee sobre papel.
-- **Hay texto más chico de lo pedido.** Crimson Pro debía medir al menos 17 px y baja hasta 12 en notas; Cinzel debía medir al menos 12 y hay un caso de 10.
-- **Algunas áreas táctiles miden menos de 48 px:** el logo (23 de alto), los enlaces de jugadas destacadas del Marcador (21 de alto) y, ya corregidos, ~~las pestañas de nivel (45 de alto) y "Todo" (28 de ancho)~~.
+- ~~**Hay texto más chico de lo pedido.** Crimson Pro debía medir al menos 17 px y baja hasta 12 en notas; Cinzel debía medir al menos 12 y hay un caso de 10.~~ Corregido: los mínimos están en [Sistema visual](sistema-visual.md#tipografía).
+- ~~**Algunas áreas táctiles miden menos de 48 px:** el logo (23 de alto), los enlaces de jugadas destacadas del Marcador (21 de alto), las pestañas de nivel (45 de alto) y "Todo" (28 de ancho).~~ Corregido.
 - **"Nivel III" y "Capítulo 2" usan Bebas Neue**, no Cinzel, y el marco déco solo está en Inicio, no en los capítulos.
 
 ## Detalles menores
 
 - Los avisos usan la fuente del sistema y esquinas de 8 px.
-- El ícono de "La usé" queda pegado al borde del botón ([`styles.css`](../src/styles.css#L1189)).
+- ~~El ícono de "La usé" queda pegado al borde del botón.~~ Corregido.
 - Dice "1 éxitos" y "1 usos" en singular.
 - "El Honesto" se copia con el texto "[tu nombre]" sin reemplazar.
 - Falta la imagen de vista previa para compartir enlaces y todas las páginas tienen la misma descripción.
